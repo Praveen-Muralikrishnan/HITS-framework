@@ -17,7 +17,7 @@ from utils import batch_to_numpy
 # from ito import data, utils
 # from ito.model import ddpm
 
-@hydra.main(config_path="../configs", config_name="base", version_base=None)
+@hydra.main(config_path="../configs", config_name="base_4AA", version_base=None)
 def main(cfg: DictConfig):
     print(f"[Hydra] cfg keys: {list(cfg.keys())}")
     print(f"[Hydra] Working directory: {os.getcwd()}")
@@ -34,7 +34,7 @@ def main(cfg: DictConfig):
     loader = DataLoader(
                         dataset,
                         batch_size=int(sample_cfg.samples),
-                        shuffle=True,
+                        shuffle=False,
                         drop_last=True,
                     )
     batch_dict = next(iter(loader))             # {'batch_0': DataBatch(...), 'batch_t': DataBatch(...)}
@@ -43,7 +43,8 @@ def main(cfg: DictConfig):
     
     ## Load the trained model
     model = instantiate(sample_cfg.model_loader, _convert_="all")
-
+    
+    
     ## Begin sampling
     for _ in tqdm(range(sample_cfg.traj_length)):
         batch = model.sample(batch, ode_steps=sample_cfg.ode_steps)

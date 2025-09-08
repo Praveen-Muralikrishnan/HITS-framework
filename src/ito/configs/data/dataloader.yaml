@@ -1,0 +1,5 @@
+seed: 42
+train_ratio: 0.8
+train_shuffle: true
+val_shuffle: false
+batch_size: 128

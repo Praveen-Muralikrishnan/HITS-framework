@@ -18,7 +18,7 @@ from data.dataloader import get_dataloaders
 from hydra.utils import get_class
 import inspect
 
-@hydra.main(config_path="../configs", config_name="base", version_base=None)
+@hydra.main(config_path="../configs", config_name="base_4AA", version_base=None)
 def main(cfg: DictConfig):
     print(f"[Hydra] cfg keys: {list(cfg.keys())}")
     print(f"[Hydra] Working directory: {os.getcwd()}")
@@ -28,7 +28,7 @@ def main(cfg: DictConfig):
 
     wandb.login()
     run = wandb.init(
-        project="ito-hydra",
+        project="ito-hydra-4AA",
         config={
             "learning_rate": train_cfg.lr,
             "epochs": train_cfg.epochs,
@@ -66,7 +66,7 @@ def main(cfg: DictConfig):
     data_iter = iter(train_loader)
     batch = next(data_iter)
     print('Dataloader batch iter:', batch)
-
+    
     checkpoint_callback = ModelCheckpoint(
         save_top_k=-1, dirpath=checkpoint_dir, filename="{epoch}"
     )

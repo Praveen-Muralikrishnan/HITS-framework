@@ -158,8 +158,11 @@ class Message(torch.nn.Module):
         # Test to see how breaking equivariance affects model performance
 #         dv = self.eq_MLP(dv.transpose(1,2)).transpose(1,2)
 
-        dv = scatter(dv, dst_node, dim=0)
-        ds = scatter(ds, dst_node, dim=0)
+#         dv = scatter(dv, dst_node, dim=0)
+#         ds = scatter(ds, dst_node, dim=0)
+
+        dv = scatter(dv, dst_node, dim=0, dim_size=batch.equivariant_node_features.size(0))
+        ds = scatter(ds, dst_node, dim=0, dim_size=batch.invariant_node_features.size(0))
 
         batch.equivariant_node_features = batch.equivariant_node_features + dv
 #         print('batch equivariant node features shape after messsage', batch.equivariant_node_features.shape)

@@ -25,25 +25,37 @@ from itertools import combinations
 
 TrajsIn = Union[np.ndarray, List[np.ndarray], md.Trajectory, List[md.Trajectory]]
 
-@hydra.main(config_path="../configs", config_name="base", version_base=None)
+@hydra.main(config_path="../configs", config_name="base_4AA", version_base=None)
 def main(cfg: DictConfig):
     
     analyse_cfg = cfg.analysis
-    topology = get_ala2_top(cfg.data.path)
     analysis_dir = os.path.join(analyse_cfg.root, analyse_cfg.analysis_dir)
     os.makedirs(analysis_dir, exist_ok=True)
 
-    # VAMP2 scores
-    trajs = np.load(analyse_cfg.trajs)
-    std = 0.1661689
+    if analyse_cfg.train_traj is True:
+        num_atoms = analyse_cfg.atoms_per_mol
+        trajs = np.load(analyse_cfg.trajs)
+        num_mols = trajs.shape[0] // num_atoms
+        trajs = trajs.reshape(num_mols, num_atoms, 3)
+    else:
+        trajs = np.load(analyse_cfg.trajs)
+#     std = 0.1661689 ## For alanine dipeptide
+    std = 0.253571093082428 ## For tetrapeptide AADY
     trajs = trajs*std
 
     ## Get reference trajs
-    filenames = [os.path.join(cfg.data.path, f"alanine-dipeptide-{i}-250ns-nowater.xtc") for i in range(3)]
-    topology = os.path.join(cfg.data.path, "alanine-dipeptide-nowater.pdb")
-    topology = md.load(topology).topology
-    ref_trajs = [md.load_xtc(fn, topology) for fn in filenames]
-    ref_trajs = [t.center_coordinates().xyz for t in ref_trajs]
+    if analyse_cfg.tetrapeptide is True:
+        filename = os.path.join(cfg.data.path, analyse_cfg.seq, f"{analyse_cfg.seq}.xtc")
+        topology = os.path.join(cfg.data.path, analyse_cfg.seq, f"{analyse_cfg.seq}.pdb")
+        topology = md.load(topology).topology
+        ref_trajs = [md.load_xtc(filename, topology).center_coordinates().xyz]
+        
+    else:
+        filenames = [os.path.join(cfg.data.path, f"alanine-dipeptide-{i}-250ns-nowater.xtc") for i in range(3)]
+        topology = os.path.join(cfg.data.path, "alanine-dipeptide-nowater.pdb")
+        topology = md.load(topology).topology
+        ref_trajs = [md.load_xtc(fn, topology) for fn in filenames]
+        ref_trajs = [t.center_coordinates().xyz for t in ref_trajs]
     
 #     print(len(ref_trajs))
 #     stop
@@ -61,10 +73,11 @@ def main(cfg: DictConfig):
         print(f"Reference VAMP2 score: {ref_vamp2_score}")
     
     # Marginals of phi and psi
-
-    phi, psi = compute_dihedral_angles(np.concatenate(trajs), topology)
-    phi_ref, psi_ref = compute_dihedral_angles(np.concatenate(ref_trajs), topology)
     
+    print(trajs.shape)
+    phi, psi = compute_dihedral_angles(np.concatenate(trajs) if analyse_cfg.train_traj is False else trajs, topology)
+    phi_ref, psi_ref = compute_dihedral_angles(np.concatenate(ref_trajs), topology)
+        
     if analyse_cfg.Marginals is True:
         _, ax = plt.subplots(1, 2, figsize=(10, 4))
 
@@ -155,16 +168,20 @@ def main(cfg: DictConfig):
     if analyse_cfg.gen_visual is True:
         xtc_out = analyse_cfg.xtc_name
         gro_out = analyse_cfg.gro_name
-        std = 0.1661689
         ## Load numpy coords (T, N, 3)
-        xyz = np.load(analyse_cfg.trajs)            # (n_frames, n_atoms, 3) in nm
+        xyz = trajs
+#         xyz = np.load(analyse_cfg.trajs)            # (n_frames, n_atoms, 3) in nm
         if xyz.ndim ==4:
             n_traj, T, N, _ = xyz.shape
             xyz = xyz.reshape(n_traj * T, N, 3)  # keeps traj-major, then time order
         ## Scale the traj back to original size
         xyz = xyz*std
         ## Get topology
-        top = get_ala2_top(cfg.data.path)
+        if analyse_cfg.tetrapeptide is True: 
+            topology = os.path.join(cfg.data.path, analyse_cfg.seq, f"{analyse_cfg.seq}.pdb")
+            top = md.load(topology).topology
+        else:
+            top = get_ala2_top(cfg.data.path)
         traj = md.Trajectory(xyz=xyz, topology=top)
         ## Save to XTC
         xtcout_path = os.path.join(analysis_dir, xtc_out)
@@ -176,9 +193,12 @@ def main(cfg: DictConfig):
     # Get bond distributions
     
     if analyse_cfg.bond_dist is True:
-        # Load topology
-        top = get_ala2_top(cfg.data.path)
-
+        ## Get topology
+        if analyse_cfg.tetrapeptide is True: 
+            topology = os.path.join(cfg.data.path, analyse_cfg.seq, f"{analyse_cfg.seq}.pdb")
+            top = md.load(topology).topology
+        else:
+            top = get_ala2_top(cfg.data.path)
         # Normalize and concatenate
         samp = _concat(_to_list(trajs))
         ref  = _concat(_to_list(ref_trajs))
@@ -222,8 +242,12 @@ def main(cfg: DictConfig):
     
     if analyse_cfg.bond_time_series is True:
         # Load topology
-        top = get_ala2_top(cfg.data.path)
-
+        ## Get topology
+        if analyse_cfg.tetrapeptide is True: 
+            topology = os.path.join(cfg.data.path, analyse_cfg.seq, f"{analyse_cfg.seq}.pdb")
+            top = md.load(topology).topology
+        else:
+            top = get_ala2_top(cfg.data.path)
         # Normalize and concatenate
         samp = _concat(_to_list(trajs))
         ref  = _concat(_to_list(ref_trajs))
@@ -275,8 +299,12 @@ def main(cfg: DictConfig):
     if analyse_cfg.angle_dist is True:
         
         # Load topology
-        top = get_ala2_top(cfg.data.path)
-
+        ## Get topology
+        if analyse_cfg.tetrapeptide is True: 
+            topology = os.path.join(cfg.data.path, analyse_cfg.seq, f"{analyse_cfg.seq}.pdb")
+            top = md.load(topology).topology
+        else:
+            top = get_ala2_top(cfg.data.path)
         # Normalize and concatenate
         samp = _concat(_to_list(trajs))
         ref  = _concat(_to_list(ref_trajs))
@@ -322,8 +350,13 @@ def main(cfg: DictConfig):
     if analyse_cfg.angle_time_series is True:
         
         # Load topology
-        top = get_ala2_top(cfg.data.path)
-
+        ## Get topology
+        if analyse_cfg.tetrapeptide is True: 
+            topology = os.path.join(cfg.data.path, analyse_cfg.seq, f"{analyse_cfg.seq}.pdb")
+            top = md.load(topology).topology
+        else:
+            top = get_ala2_top(cfg.data.path)
+            
         # Normalize and concatenate
         samp = _concat(_to_list(trajs))
         ref  = _concat(_to_list(ref_trajs))

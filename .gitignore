@@ -1,10 +1,19 @@
 # data
-data/
+# data/
 *.csv
 *.tsv
 
+# Big output files
+*.xtc
+*.gro
+*.npy
+*.pdf
+*.png
+*.ckpt
+
 # Hydra output directories
 outputs/
+outputs_4AA/
 multirun/
 logs/
 storage/

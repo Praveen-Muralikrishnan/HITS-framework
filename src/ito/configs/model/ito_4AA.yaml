@@ -1,0 +1,18 @@
+_target_: models.ddpm.TLDDPM
+lr: ${experiments.lr}
+diffusion_steps: 1000
+
+# score_model_class: models.cpainn_mod.PaiNNTLScore
+score_model_class: models.cpainn.PaiNNTLScore
+score_model_kwargs:
+#     _target_: models.cpainn.PaiNNTLScore   # adjust import path to your class
+    n_features: 64
+    n_layers1: 2
+    n_layers2: 5
+    max_lag: 1000
+    diff_steps: ${..diffusion_steps}
+    n_neighbors: 100
+    n_types: 167
+    dist_encoding: 'positional_encoding'
+# ... any other kwargs PaiNNTLScore expects
+
