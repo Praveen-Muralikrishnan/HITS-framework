@@ -20,6 +20,7 @@ class DDPMBase(pl.LightningModule):
         score_model_kwargs,
         diffusion_steps=1000,
         lr=1e-3,
+        exp_cfg=None,
         beta_scheduler=None,
     ):
         super().__init__()
@@ -41,7 +42,9 @@ class DDPMBase(pl.LightningModule):
 
         # 4) Instantiate the score model here
         self.score_model = score_model_class(**(score_model_kwargs or {}))
-
+        
+        # 5) Initialize the cfg parameters
+        self.exp_cfg = exp_cfg
 
         self.register_buffer("betas", self.beta_scheduler.get_betas())
         self.register_buffer("alphas", self.beta_scheduler.get_alphas())
@@ -132,9 +135,13 @@ class DDPMBase(pl.LightningModule):
             print("Predicted Output (epsilon_hat.y):", self.epsilon_hat.x[:5].detach().cpu().numpy())
         
         ## Store predicted coordinates at the end of fifth epoch
-#         if self.current_epoch % 10 == 0:
-        if self.current_epoch == 10:
-            output_dir = os.path.join("outputs/train/vmd", "train_predictions")
+        if self.current_epoch % 10 == 0:
+#         if self.current_epoch == 10:
+#             output_dir = os.path.join("outputs_4AA/AAKQ/750k", "train_predictions")
+            if self.exp_cfg["root"] is not None:
+                output_dir = os.path.join(self.exp_cfg["root"], "train_predictions")
+            else:
+                output_dir = os.path.join('outputs_4AA/unspec_case', "train_predictions")
             print('Epoch 10 predictions stored in: ', output_dir, ' with shape:', self.batch_predy.cpu().numpy().shape)
             os.makedirs(output_dir, exist_ok=True)  # Create directory if not exists
             np.save(os.path.join(output_dir, f"ito_train_predy_epoch{self.current_epoch}.npy"), self.batch_predy.cpu().numpy())
@@ -152,9 +159,13 @@ class DDPMBase(pl.LightningModule):
 
             # Clear stored losses for the next epoch
             self.val_losses.clear()
-#         if self.current_epoch % 10 == 0:
-        if self.current_epoch == 10:
-            output_dir = os.path.join("outputs/train/vmd", "val_predictions")
+        if self.current_epoch % 10 == 0:
+#         if self.current_epoch == 10:
+#             output_dir = os.path.join("outputs_4AA/AAKQ/750k", "val_predictions")
+            if self.exp_cfg["root"] is not None:
+                output_dir = os.path.join(self.exp_cfg["root"], "val_predictions")
+            else:
+                output_dir = os.path.join('outputs_4AA/unspec_case', "train_predictions")
             print('Epoch 10 predictions stored in: ', output_dir, ' with shape:', self.batch_predy.cpu().numpy().shape)
             os.makedirs(output_dir, exist_ok=True)  # Create directory if not exists
             np.save(os.path.join(output_dir, f"ito_val_predy_epoch{self.current_epoch}.npy"), self.batch_predy.cpu().numpy())

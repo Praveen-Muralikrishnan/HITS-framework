@@ -29,10 +29,8 @@ def main(cfg: DictConfig):
     wandb.login()
     run = wandb.init(
         project="ito-hydra-4AA",
-        config={
-            "learning_rate": train_cfg.lr,
-            "epochs": train_cfg.epochs,
-        },
+#         config=OmegaConf.to_container(cfg, resolve=True),
+        config = dict(cfg)
     )
     timestamp = get_timestamp()
 
@@ -59,6 +57,7 @@ def main(cfg: DictConfig):
         json.dump(OmegaConf.to_container(train_cfg, resolve=True), f, indent=4)
 
     ## Instantiate the TLDDPM model. model.yaml (default:ito.yaml) file has configurable options for DDPMs, score model used and their params
+#     model = instantiate(cfg.model, _convert_="all", cfg=cfg)
     model = instantiate(cfg.model, _convert_="all")
  
     ## Get the dataloaders. dataloader.yaml has dataloader configurable options. data.yaml has the dataset information, molecules to be used for training etc. get_dataloaders function has the dataset loading inside it.
@@ -66,6 +65,8 @@ def main(cfg: DictConfig):
     data_iter = iter(train_loader)
     batch = next(data_iter)
     print('Dataloader batch iter:', batch)
+    
+#     breakpoint()
     
     checkpoint_callback = ModelCheckpoint(
         save_top_k=-1, dirpath=checkpoint_dir, filename="{epoch}"

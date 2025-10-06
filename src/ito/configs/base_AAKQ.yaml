@@ -1,0 +1,12 @@
+defaults:
+  - _self_
+  - model: ito_4AA
+  - experiments: train_4AA
+  - experiments@sample: sample_4AA
+  - experiments@analysis: analysis_4AA
+#   - paths: default
+  - data: data_AAKQ
+  - data@dataloader: dataloader
+
+project:
+  name: E3TensorInterpolants

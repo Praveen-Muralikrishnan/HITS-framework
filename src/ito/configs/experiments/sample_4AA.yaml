@@ -1,13 +1,15 @@
 ## Required args for sampling code
-root: outputs_4AA/atom_numbers_only
-# seq: AADY
+root: outputs_4AA/5pep/750k
+seq: AAMR
 lag: 100
 samples: 10
-traj_length: 1500
-checkpoint_dir: sample/ito
+traj_length: 75
+checkpoint_dir: sample/${.seq}/ito
 traj_name: sampled_trajectory.npy
 init_from_eq: True
-checkpoint_file: //scratch.global//mural101//E3-Tensor-Interpolants//src//ito//outputs_4AA//atom_numbers_only//train//20250904_150628//checkpoints//epoch=14.ckpt 
+# checkpoint_file: //scratch.global//mural101//E3-Tensor-Interpolants//src//ito//outputs_4AA//extended_AADY_test//750k//train//20250922_221027//checkpoints//epoch=15.ckpt 
+checkpoint_file: //scratch.global//mural101//E3-Tensor-Interpolants//src//ito//outputs_4AA//5pep/750k/train/20250929_112356/checkpoints//epoch=9.ckpt 
+# checkpoint_file: //scratch.global//mural101//E3-Tensor-Interpolants//src//ito//outputs_4AA//AADY-mdgen/train/20250923_221242/checkpoints//epoch=30.ckpt 
 ode_steps: 50
 
 model_loader:

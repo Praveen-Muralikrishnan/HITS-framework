@@ -1,7 +1,8 @@
 # data: /panfs/jay/groups/21/sarupria/mural101/aced-proposal/aced-emulator/HypergraphDiff-ITO/storage/data/ala2
-root: outputs_4AA/atom_numbers_only
-epochs: 50
+root: outputs_4AA/${data.train_seq[0]}/1000k
+# root: outputs_4AA/5pep/750k
+epochs: 26
 batch_size: 128
 lr: 0.001
-checkpoint: //scratch.global//mural101//E3-Tensor-Interpolants//src//ito//outputs_4AA//atom_numbers_only//train//20250904_150628//checkpoints//epoch=14.ckpt
+checkpoint: //scratch.global//mural101//E3-Tensor-Interpolants//src//ito//outputs_4AA//AADY/1000k/train/20251006_005449/checkpoints//epoch=12.ckpt
 # checkpoint: null

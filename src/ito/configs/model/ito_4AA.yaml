@@ -1,6 +1,7 @@
 _target_: models.ddpm.TLDDPM
 lr: ${experiments.lr}
 diffusion_steps: 1000
+exp_cfg: ${experiments}
 
 # score_model_class: models.cpainn_mod.PaiNNTLScore
 score_model_class: models.cpainn.PaiNNTLScore

@@ -40,15 +40,23 @@ def main(cfg: DictConfig):
     else:
         trajs = np.load(analyse_cfg.trajs)
 #     std = 0.1661689 ## For alanine dipeptide
-    std = 0.253571093082428 ## For tetrapeptide AADY
+#     std = 0.253571093082428 ## For tetrapeptide AADY
+    std = analyse_cfg.std
     trajs = trajs*std
 
     ## Get reference trajs
     if analyse_cfg.tetrapeptide is True:
-        filename = os.path.join(cfg.data.path, analyse_cfg.seq, f"{analyse_cfg.seq}.xtc")
-        topology = os.path.join(cfg.data.path, analyse_cfg.seq, f"{analyse_cfg.seq}.pdb")
+        if cfg.data.xtcname is None:
+            cfg.data.xtcname = analyse_cfg.seq
+            
+        if cfg.data.pdbname is None:
+            cfg.data.pdbname = analyse_cfg.seq
+        filename = os.path.join(cfg.data.path, analyse_cfg.seq, f"{cfg.data.xtcname}.xtc")
+        topology = os.path.join(cfg.data.path, analyse_cfg.seq, f"{cfg.data.pdbname}.pdb")
         topology = md.load(topology).topology
         ref_trajs = [md.load_xtc(filename, topology).center_coordinates().xyz]
+        
+        
         
     else:
         filenames = [os.path.join(cfg.data.path, f"alanine-dipeptide-{i}-250ns-nowater.xtc") for i in range(3)]
@@ -175,10 +183,10 @@ def main(cfg: DictConfig):
             n_traj, T, N, _ = xyz.shape
             xyz = xyz.reshape(n_traj * T, N, 3)  # keeps traj-major, then time order
         ## Scale the traj back to original size
-        xyz = xyz*std
+#         xyz = xyz*std
         ## Get topology
         if analyse_cfg.tetrapeptide is True: 
-            topology = os.path.join(cfg.data.path, analyse_cfg.seq, f"{analyse_cfg.seq}.pdb")
+            topology = os.path.join(cfg.data.path, analyse_cfg.seq, f"{cfg.data.pdbname}.pdb")
             top = md.load(topology).topology
         else:
             top = get_ala2_top(cfg.data.path)
@@ -187,7 +195,7 @@ def main(cfg: DictConfig):
         xtcout_path = os.path.join(analysis_dir, xtc_out)
         groout_path = os.path.join(analysis_dir, gro_out)        
         traj.save(xtcout_path)
-        traj[-1].save_gro(groout_path)
+        traj[1].save_gro(groout_path)
         print(f"Wrote {xtcout_path} and {groout_path}")
         
     # Get bond distributions
@@ -195,7 +203,7 @@ def main(cfg: DictConfig):
     if analyse_cfg.bond_dist is True:
         ## Get topology
         if analyse_cfg.tetrapeptide is True: 
-            topology = os.path.join(cfg.data.path, analyse_cfg.seq, f"{analyse_cfg.seq}.pdb")
+            topology = os.path.join(cfg.data.path, analyse_cfg.seq, f"{cfg.data.pdbname}.pdb")
             top = md.load(topology).topology
         else:
             top = get_ala2_top(cfg.data.path)
@@ -231,6 +239,10 @@ def main(cfg: DictConfig):
                 plt.xlabel("Distance (nm)")
                 plt.ylabel("Density")
                 plt.title(title)
+                
+#                 ylim_max = np.percentile(np.concatenate([d_r[:, bi], d_s[:, bi]]), 90)  # 99th percentile
+#                 breakpoint()
+#                 plt.ylim(0, ylim_max)
                 plt.legend()
                 plt.tight_layout()
                 pdf.savefig()
@@ -244,7 +256,7 @@ def main(cfg: DictConfig):
         # Load topology
         ## Get topology
         if analyse_cfg.tetrapeptide is True: 
-            topology = os.path.join(cfg.data.path, analyse_cfg.seq, f"{analyse_cfg.seq}.pdb")
+            topology = os.path.join(cfg.data.path, analyse_cfg.seq, f"{cfg.data.pdbname}.pdb")
             top = md.load(topology).topology
         else:
             top = get_ala2_top(cfg.data.path)
@@ -301,7 +313,7 @@ def main(cfg: DictConfig):
         # Load topology
         ## Get topology
         if analyse_cfg.tetrapeptide is True: 
-            topology = os.path.join(cfg.data.path, analyse_cfg.seq, f"{analyse_cfg.seq}.pdb")
+            topology = os.path.join(cfg.data.path, analyse_cfg.seq, f"{cfg.data.pdbname}.pdb")
             top = md.load(topology).topology
         else:
             top = get_ala2_top(cfg.data.path)
@@ -352,7 +364,7 @@ def main(cfg: DictConfig):
         # Load topology
         ## Get topology
         if analyse_cfg.tetrapeptide is True: 
-            topology = os.path.join(cfg.data.path, analyse_cfg.seq, f"{analyse_cfg.seq}.pdb")
+            topology = os.path.join(cfg.data.path, analyse_cfg.seq, f"{cfg.data.pdbname}.pdb")
             top = md.load(topology).topology
         else:
             top = get_ala2_top(cfg.data.path)

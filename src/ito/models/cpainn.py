@@ -1,3 +1,4 @@
+
 import warnings
 
 import torch
@@ -141,7 +142,27 @@ class Message(torch.nn.Module):
 
         dv = scatter(dv, dst_node, dim=0)
         ds = scatter(ds, dst_node, dim=0)
-
+        
+        ## Added by Praveen on 09/23/2025
+        n_nodes = batch.equivariant_node_features.size(0)
+        if dv.size(0) != n_nodes:
+            print("\n[SHAPE BUG] Mismatch before residual add")
+            print(f"layer: {getattr(self, 'name', type(self).__name__)}")
+            print(f"equivariant_node_features: {tuple(batch.equivariant_node_features.shape)}")
+            print(f"dv: {tuple(dv.shape)}")
+            # Edge + batch info (if using PyG-style fields)
+            if hasattr(batch, 'edge_index'):
+                ei = batch.edge_index
+                print(f"edge_index: {tuple(ei.shape)}, max(dst)={int(ei[1].max())}, min(dst)={int(ei[1].min())}")
+                # count unique dst nodes actually touched
+                touched = torch.unique(ei[1]).numel()
+                print(f"unique dst nodes touched: {touched}")
+            if hasattr(batch, 'batch'):
+                # PyG batch vector -> how many graphs
+                print(f"num_graphs: {int(batch.batch.max().item())+1}")
+                print("nodes per graph (first 10):", torch.bincount(batch.batch)[:10].tolist())
+            raise RuntimeError(f"dv[0]={dv.size(0)} != n_nodes={n_nodes}")
+        
         batch.equivariant_node_features += dv
         batch.invariant_node_features += ds
 

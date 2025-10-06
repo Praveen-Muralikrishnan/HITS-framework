@@ -1,5 +1,5 @@
-import pytorch_lightning as pl
-from torch.utils.data import random_split
+import torch, pytorch_lightning as pl
+from torch.utils.data import random_split, Subset
 from torch_geometric.loader import DataLoader
 from hydra.utils import instantiate
 
@@ -10,11 +10,11 @@ def get_dataloaders(cfg):
     dataset = instantiate(cfg.data, _convert_="all")
     
     seed = cfg.dataloader.seed
-    pl.seed_everything(seed if not None else 42)
+    pl.seed_everything(seed if seed is not None else 42)
     g = torch.Generator().manual_seed(seed)
 
     train_ratio = cfg.dataloader.train_ratio if "train_ratio" in cfg.dataloader else 0.8
-    limit = cfg.data.limit
+    limit = cfg.dataloader.limit
     if limit is not None:
         idx = torch.randperm(len(dataset), generator=g)[:limit]  # random subset
         # If you prefer the first N deterministically: idx = torch.arange(limit)

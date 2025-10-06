@@ -1,10 +1,27 @@
 ## Required args for sampling code
-root: outputs_4AA/atom_numbers_only//analysis//val_traj_10epochs
+# root: outputs_4AA/extended_AADY_test//750k//analysis//train_traj_20epochs
+# root: outputs_4AA//extended_AADY_test//750k-aligned//analysis
+root: outputs_4AA//5pep//750k//analysis//${.seq}
+# root: outputs_4AA//AADY-mdgen//analysis
 analysis_dir: ito
+seq: AAMR
+# std: 0.1661689 ## For alanine dipeptide
+# std: 0.253571093082428 ## For tetrapeptide AADY
+# std: 0.24129000306129456 ## For tetrapeptide AAFS
+# std: 0.2553769052028656 ## For tetrapeptide AAKD
+# std: 0.26416459679603577 ## For tetrapeptide AAKQ
+std: 0.2739529013633728 ## For tetrapeptide AAMR
 # trajs: //scratch.global//mural101//E3-Tensor-Interpolants//src//ito//outputs_4AA//sample//ito//sampled_trajectory.npy
-train_traj: True
-atoms_per_mol: 31
-trajs: //scratch.global//mural101//E3-Tensor-Interpolants//src//ito//outputs//train//vmd//val_predictions//ito_val_predy_epoch10.npy
+train_traj: False
+# atoms_per_mol: 31
+# atoms_per_mol: 28
+# atoms_per_mol: 29 ## for AAKQ
+atoms_per_mol: 30 ## for AAMR
+# trajs: //scratch.global//mural101//E3-Tensor-Interpolants//src//ito//outputs_4AA//extended_AADY_test//750k//train//train_predictions//ito_train_predy_epoch20.npy
+# trajs: //scratch.global//mural101//E3-Tensor-Interpolants//src//ito//outputs_4AA//extended_AADY_test//750k-aligned//sample//ito//sampled_trajectory.npy
+# trajs: //scratch.global//mural101//E3-Tensor-Interpolants//src//ito//outputs_4AA//${.seq}//750k//sample//ito//sampled_trajectory.npy
+trajs: //scratch.global//mural101//E3-Tensor-Interpolants//src//ito//outputs_4AA//5pep//750k//sample//${.seq}//ito//sampled_trajectory.npy
+# trajs: //scratch.global//mural101//E3-Tensor-Interpolants//src//ito//outputs_4AA//AADY-mdgen//sample//ito//sampled_trajectory.npy
 lag: 100
 VAMP2: False
 Marginals: False
@@ -22,4 +39,3 @@ angle_dist: True
 angle_time_series: True
 max_frames: 7000
 tetrapeptide: True
-seq: AADY

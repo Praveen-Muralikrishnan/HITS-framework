@@ -1,5 +1,5 @@
 root_dir: .
-log_dir: ${paths.root_dir}/logs/${exp_train.wandb.project}/${exp_train.wandb.name} # Log names based off training wandb names
+log_dir: ${paths.root_dir}/logs/${experiments.wandb.project}/${experiments.wandb.name} # Log names based off training wandb names
 wandb_dir: ${paths.root_dir}/logs
 ckpt_dir: ${paths.log_dir}/ckpt
 inference_dir: ${paths.log_dir}/inference
