@@ -43,6 +43,45 @@ class DDPMBase(pl.LightningModule):
         # 4) Instantiate the score model here
         self.score_model = score_model_class(**(score_model_kwargs or {}))
         
+        ### Added by Praveen on 10/21/2025 to test for crash during sampling process
+                # ---- Debug prehook to catch node mismatch early ----
+#         # in DDPM.__init__ (right after self.score_model = ...)
+#         def _prehook(module, args):
+#             """
+#             Forward prehook that tolerates multiple inputs and finds the batch-like arg.
+#             """
+#             import os, time, torch
+
+#             # Find the first arg that looks like your Batch (has .x and .batch)
+#             batch0 = None
+#             for a in args:
+#                 if hasattr(a, "x") and hasattr(a, "batch"):
+#                     batch0 = a
+#                     break
+#             if batch0 is None:
+#                 return  # nothing to check for this call
+
+#             x = getattr(batch0, "x", None)
+#             # n_nodes may be absent; fall back to x.size(-2) if x is available
+#             n_attr = int(getattr(batch0, "n_nodes", (x.size(-2) if isinstance(x, torch.Tensor) else -1)))
+
+#             if isinstance(x, torch.Tensor) and x.size(-2) != n_attr:
+#                 os.makedirs("./cpainn_crash_dump", exist_ok=True)
+#                 ts = time.strftime("%Y%m%d-%H%M%S")
+#                 torch.save(
+#                     {
+#                         "where": "score_model prehook",
+#                         "x_shape": tuple(x.shape),
+#                         "n_nodes_attr": n_attr,
+#                         "args_len": len(args),
+#                         "arg_types": [type(a).__name__ for a in args],
+#                     },
+#                     f"./cpainn_crash_dump/prehook_mismatch-{ts}.pt",
+#                 )
+#                 raise RuntimeError(f"[prehook] x N={x.size(-2)} != batch.n_nodes={n_attr}")
+
+#         self.score_model.register_forward_pre_hook(_prehook)
+        
         # 5) Initialize the cfg parameters
         self.exp_cfg = exp_cfg
 
@@ -204,6 +243,72 @@ class DDPMBase(pl.LightningModule):
         dpm_solver = dpm_solve.DPM_Solver(wrapped_model, ns)
         batch.x = dpm_solver.sample(batch.x, ode_steps)
         return batch
+
+# ## Added by Praveen on 10/21/2025 to test for crash during sampling process
+#     def _ode_sample(self, batch, forward_callback, ode_steps=100, debug_dir="./sample_debug"):
+#         import os, time, torch
+#         os.makedirs(debug_dir, exist_ok=True)
+
+#         def shape_or_none(t):
+#             try:
+#                 return tuple(t.shape)
+#             except Exception:
+#                 return None
+
+#         ns = dpm_solve.NoiseScheduleVP("discrete", betas=self.betas)
+
+#         trace, step_counter = [], {"k": 0}
+
+#         def push_state(x, t):
+#             trace.append({"k": int(step_counter["k"]),
+#                           "t": t.detach().cpu().clone(),
+#                           "x": x.detach().cpu().clone()})
+#             step_counter["k"] += 1
+
+#         def t_diff_and_forward(x, t):
+#             t0 = t[0]
+#             try:
+#                 push_state(x, t0)
+#             except Exception as rec_e:
+#                 print(f"[Recorder] warn: {rec_e}")
+#             batch.t_diff = torch.ones_like(batch.batch) * t0
+#             batch.x = x
+#             epsilon_hat = forward_callback(batch)
+#             return epsilon_hat.x
+
+#         wrapped_model = dpm_solve.model_wrapper(t_diff_and_forward, ns)
+#         dpm_solver = dpm_solve.DPM_Solver(wrapped_model, ns)
+
+#         def _flush_trace(result="error", err=None):
+#             ts = time.strftime("%Y%m%d-%H%M%S")
+#             out_path = os.path.join(debug_dir, f"ode_trace-{result}-{ts}.pt")
+#             meta = {
+#                 "ode_steps_requested": int(ode_steps),
+#                 "eval_calls_recorded": len(trace),
+#                 "betas_shape": tuple(self.betas.shape),
+#                 "result": result,
+#                 "error": repr(err) if err else None,
+#                 "batch_shapes": {
+#                     "x": shape_or_none(getattr(batch, "x", None)),
+#                     "pos": shape_or_none(getattr(batch, "pos", None)),
+#                     "edge_index": shape_or_none(getattr(batch, "edge_index", None)),
+#                     "batch_vec": shape_or_none(getattr(batch, "batch", None)),
+#                     "n_nodes_attr": int(getattr(batch, "n_nodes", -1)) if hasattr(batch, "n_nodes") else None,
+#                 },
+#             }
+#             torch.save({"trace": trace, "meta": meta}, out_path)
+#             print(f"[Recorder] saved {result} trace to {out_path}")
+#             return out_path
+
+#         try:
+#             batch.x = dpm_solver.sample(batch.x, ode_steps)
+#         except Exception as e:
+#             _flush_trace(result="error", err=e)
+#             raise
+#         else:
+#             _flush_trace(result="ok", err=None)
+#             return batch
+
 
     def _sample(self, batch, forward_callback, save_intermediate_steps):
         batch.x = torch.randn_like(batch.x, device=self.device)

@@ -1,0 +1,46 @@
+# Type of inference scheme
+# 'DFS' = Depth-First Search style: sample → verify → resume
+# 'BoN' = Best-of-N selection for multiple trajectories
+type: DFS
+ignore_hydrogens: False
+
+# Minimum quality threshold for Best-of-N (ignored if DFS)
+min_threshold: 0.6
+
+# Optional per-chunk parameters
+max_resamples_per_chunk: 3
+
+# Thresholds and scoring weights used by score_trajs / global_traj_check
+thresholds:
+# Scoring weights for Best-of-N (bf, af, md5_norm, -W1b, -W1a)
+  weights: [2.0, 2.0, 1.0, 1.0, 1.0]
+
+# ===============================
+# Analysis / verification tolerances
+# (shared with sampling inference module)
+# ===============================
+
+# ---- Bond tolerances ----
+bond_abs_strict: 0.008
+bond_rel_strict: 0.08
+bond_abs_relax: 0.012
+bond_rel_relax: 0.12
+
+# ---- Angle tolerances ----
+angle_abs_strict_deg: 15
+angle_rel_strict: 0.1
+angle_abs_relax_deg: 20
+angle_rel_relax: 0.12
+
+# ---- Wasserstein thresholds ----
+w1_bond_strict: 0.007
+w1_bond_relax: 0.010
+w1_angle_strict_deg: 6
+w1_angle_relax_deg: 9
+
+# ---- Clash tolerances ----
+min_dist_hard_floor: 0.09          # absolute lower bound for any inter-atomic distance
+min_dist_5pct_strict: 0.19
+min_dist_5pct_relax: 0.17 
+
+std: 0.1661689 ## For alanine dipeptide

@@ -40,8 +40,7 @@ def main(cfg: DictConfig):
     else:
         trajs = np.load(analyse_cfg.trajs)
 #     std = 0.1661689 ## For alanine dipeptide
-#     std = 0.253571093082428 ## For tetrapeptide AADY
-    std = analyse_cfg.std
+    std = 0.253571093082428 ## For tetrapeptide AADY
     trajs = trajs*std
 
     ## Get reference trajs

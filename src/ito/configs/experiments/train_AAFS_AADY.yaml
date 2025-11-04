@@ -1,0 +1,7 @@
+root: outputs_4AA//AADY
+out_root: outputs_4AA//AAFS_AADY
+epochs: 26
+batch_size: 128
+lr: 0.001
+checkpoint: //scratch.global//mural101//E3-Tensor-Interpolants//src//ito//outputs_4AA//AADY/1000k/train/20251006_005449/checkpoints//epoch=12.ckpt
+# checkpoint: null

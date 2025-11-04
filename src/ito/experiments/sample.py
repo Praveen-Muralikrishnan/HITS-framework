@@ -14,8 +14,6 @@ from omegaconf import DictConfig
 from omegaconf import OmegaConf
 from torch_geometric.loader import DataLoader
 from utils import batch_to_numpy
-# from ito import data, utils
-# from ito.model import ddpm
 
 @hydra.main(config_path="../configs", config_name="base_4AA", version_base=None)
 def main(cfg: DictConfig):
@@ -43,7 +41,6 @@ def main(cfg: DictConfig):
     
     ## Load the trained model
     model = instantiate(sample_cfg.model_loader, _convert_="all")
-    
     
     ## Begin sampling
     for _ in tqdm(range(sample_cfg.traj_length)):

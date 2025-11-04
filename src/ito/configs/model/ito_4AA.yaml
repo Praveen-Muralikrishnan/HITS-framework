@@ -5,6 +5,7 @@ exp_cfg: ${experiments}
 
 # score_model_class: models.cpainn_mod.PaiNNTLScore
 score_model_class: models.cpainn.PaiNNTLScore
+# score_model_class: models.cpainn_robust.PaiNNTLScore
 score_model_kwargs:
 #     _target_: models.cpainn.PaiNNTLScore   # adjust import path to your class
     n_features: 64

@@ -12,6 +12,8 @@ distinguish: true
 scale: true
 # rot_train: false
 path: //panfs//jay//groups//21//sarupria//mural101//aced-proposal//ITO//ito//storage//data//ala2
+# pdbname: alanine-dipeptide-nowater
+# xtcname: npt-prod-nowater-heavyonly-rigid-aligned
 
 # # Which features to include
 # include:

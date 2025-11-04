@@ -6,6 +6,7 @@ defaults:
   - experiments@analysis: analysis_4AA
 #   - paths: default
   - data: data_4AA
+#   - data: data_modular
   - data@dataloader: dataloader
 
 project:

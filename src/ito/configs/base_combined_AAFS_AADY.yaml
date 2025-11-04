@@ -1,0 +1,11 @@
+defaults:
+  - _self_
+  - model: ito_4AA
+  - experiments: train_combined_AAFS_AADY
+  - experiments@sample: sample_4AA
+  - experiments@analysis: analysis_4AA
+  - data: data_4AA
+  - data@dataloader: dataloader
+
+project:
+  name: E3TensorInterpolants

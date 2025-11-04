@@ -5,3 +5,8 @@ val_shuffle: false
 batch_size: 128
 # limit: 100000
 limit:
+
+## pkl file settings
+load_pkl: True
+save_pkl: False
+pkl_name: 5pep

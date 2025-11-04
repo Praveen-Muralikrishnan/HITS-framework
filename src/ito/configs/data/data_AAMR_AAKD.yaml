@@ -1,0 +1,27 @@
+_target_: data.dataset.MoleculeDataset
+
+# Required args
+train_seq: ["AAMR"] ## Not applicable for ALA2Dataset
+max_lag: 1000
+
+# Optional flags
+fixed_lag: false
+distinguish: true
+scale: true
+rot_train: false
+path: //scratch.global//mural101//E3-Tensor-Interpolants//src//ito//data//4AA
+pdbname: npt-prod-nowater-heavyonly-run1
+xtcname: npt-prod-nowater-heavyonly-mdtraj-centered-aligned
+ignore_hydrogens: true
+
+# Which features to include
+include:
+  node: true
+  bond: true
+  angle: true
+  dihedral: true
+  nonbond: true
+
+# # Whether to return batch_0 and batch_t or just one batch object
+return_pair: true
+atom_numbers_only: true

@@ -1,0 +1,13 @@
+defaults:
+  - _self_
+  - model: ito
+  - experiments: train
+  - experiments@sample: sample_inf
+  - experiments@analysis: analysis
+  - paths: default
+  - data: data
+  - experiments@inference: inference
+  - data@dataloader: dataloader
+
+project:
+  name: E3TensorInterpolants

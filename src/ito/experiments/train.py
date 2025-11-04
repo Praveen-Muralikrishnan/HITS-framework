@@ -17,9 +17,12 @@ from utils import get_timestamp, get_latest_timestamp_directory
 from data.dataloader import get_dataloaders
 from hydra.utils import get_class
 import inspect
+import time
 
 @hydra.main(config_path="../configs", config_name="base_4AA", version_base=None)
 def main(cfg: DictConfig):
+    
+    start_time = time.time()
     print(f"[Hydra] cfg keys: {list(cfg.keys())}")
     print(f"[Hydra] Working directory: {os.getcwd()}")
     print(type(cfg))
@@ -28,8 +31,8 @@ def main(cfg: DictConfig):
 
     wandb.login()
     run = wandb.init(
-        project="ito-hydra-4AA",
-#         config=OmegaConf.to_container(cfg, resolve=True),
+#         project="ito-hydra-4AA",
+        project=train_cfg.wandb_name,
         config = dict(cfg)
     )
     timestamp = get_timestamp()
@@ -57,7 +60,6 @@ def main(cfg: DictConfig):
         json.dump(OmegaConf.to_container(train_cfg, resolve=True), f, indent=4)
 
     ## Instantiate the TLDDPM model. model.yaml (default:ito.yaml) file has configurable options for DDPMs, score model used and their params
-#     model = instantiate(cfg.model, _convert_="all", cfg=cfg)
     model = instantiate(cfg.model, _convert_="all")
  
     ## Get the dataloaders. dataloader.yaml has dataloader configurable options. data.yaml has the dataset information, molecules to be used for training etc. get_dataloaders function has the dataset loading inside it.
@@ -66,7 +68,10 @@ def main(cfg: DictConfig):
     batch = next(data_iter)
     print('Dataloader batch iter:', batch)
     
-#     breakpoint()
+#     stop
+    end_time = time.time()
+    print('Time taken:', end_time - start_time)
+    breakpoint()
     
     checkpoint_callback = ModelCheckpoint(
         save_top_k=-1, dirpath=checkpoint_dir, filename="{epoch}"

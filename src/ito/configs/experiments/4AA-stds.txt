@@ -1,0 +1,17 @@
+# std: 0.1661689 ## For alanine dipeptide
+# std: 0.253571093082428 ## For tetrapeptide AADY
+# std: 0.24129000306129456 ## For tetrapeptide AAFS
+# std: 0.2553769052028656 ## For tetrapeptide AAKD
+# std: 0.26416459679603577 ## For tetrapeptide AAKQ
+std: 0.2739529013633728 ## For tetrapeptide AAMR
+
+# atoms_per_mol: 31 ## AADY
+# atoms_per_mol: 28 ## AAFS, AAKD
+# atoms_per_mol: 29 ## for AAKQ
+atoms_per_mol: 30 ## for AAMR
+
+# trajs: //scratch.global//mural101//E3-Tensor-Interpolants//src//ito//outputs_4AA//extended_AADY_test//750k//train//train_predictions//ito_train_predy_epoch20.npy
+# trajs: //scratch.global//mural101//E3-Tensor-Interpolants//src//ito//outputs_4AA//extended_AADY_test//750k-aligned//sample//ito//sampled_trajectory.npy
+# trajs: //scratch.global//mural101//E3-Tensor-Interpolants//src//ito//outputs_4AA//${.seq}//750k//sample//ito//sampled_trajectory.npy
+# trajs: //scratch.global//mural101//E3-Tensor-Interpolants//src//ito//outputs_4AA//AADY-mdgen//sample//ito//sampled_trajectory.npy
+

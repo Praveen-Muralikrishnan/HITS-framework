@@ -1,0 +1,7 @@
+root: outputs_4AA/AAKD
+out_root: outputs_4AA//AAMR_AAKD
+epochs: 41
+batch_size: 128
+lr: 0.001
+checkpoint: //scratch.global//mural101//E3-Tensor-Interpolants//src//ito//outputs_4AA//AAKD/750k/train/20250929_023833/checkpoints//epoch=20.ckpt
+# checkpoint: null

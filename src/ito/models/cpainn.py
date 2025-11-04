@@ -3,7 +3,7 @@ import warnings
 
 import torch
 from torch_scatter import scatter
-
+import os
 from ito.model import embedding
 
 
@@ -146,21 +146,7 @@ class Message(torch.nn.Module):
         ## Added by Praveen on 09/23/2025
         n_nodes = batch.equivariant_node_features.size(0)
         if dv.size(0) != n_nodes:
-            print("\n[SHAPE BUG] Mismatch before residual add")
-            print(f"layer: {getattr(self, 'name', type(self).__name__)}")
-            print(f"equivariant_node_features: {tuple(batch.equivariant_node_features.shape)}")
-            print(f"dv: {tuple(dv.shape)}")
-            # Edge + batch info (if using PyG-style fields)
-            if hasattr(batch, 'edge_index'):
-                ei = batch.edge_index
-                print(f"edge_index: {tuple(ei.shape)}, max(dst)={int(ei[1].max())}, min(dst)={int(ei[1].min())}")
-                # count unique dst nodes actually touched
-                touched = torch.unique(ei[1]).numel()
-                print(f"unique dst nodes touched: {touched}")
-            if hasattr(batch, 'batch'):
-                # PyG batch vector -> how many graphs
-                print(f"num_graphs: {int(batch.batch.max().item())+1}")
-                print("nodes per graph (first 10):", torch.bincount(batch.batch)[:10].tolist())
+            _cpainn_dump(batch, dv, note="dv vs n_nodes mismatch")
             raise RuntimeError(f"dv[0]={dv.size(0)} != n_nodes={n_nodes}")
         
         batch.equivariant_node_features += dv
@@ -236,3 +222,22 @@ class Readout(torch.nn.Module):
         batch.invariant_node_features = invariant_node_features_out
         batch.equivariant_node_features = equivariant_node_features_out
         return batch
+    
+def _cpainn_dump(batch, dv, note=""):
+    try:
+        os.makedirs("./cpainn_crash_dump", exist_ok=True)
+        ts = time.strftime("%Y%m%d-%H%M%S")
+        torch.save({
+            "note": note,
+            "dv_shape": tuple(dv.shape) if dv is not None else None,
+            "x_shape": tuple(getattr(batch, "x", torch.empty(0)).shape),
+            "pos_shape": tuple(getattr(batch, "pos", torch.empty(0)).shape) if hasattr(batch,"pos") else None,
+            "edge_index_shape": tuple(getattr(batch, "edge_index", torch.empty(0)).shape) if hasattr(batch,"edge_index") else None,
+            "batch_vec_shape": tuple(getattr(batch, "batch", torch.empty(0)).shape) if hasattr(batch,"batch") else None,
+            "n_nodes_attr": int(getattr(batch, "n_nodes", -1)) if hasattr(batch,"n_nodes") else None,
+            "dv_head": dv.detach().cpu()[:64] if dv is not None else None,
+            "batch_vec_head": getattr(batch, "batch", None).detach().cpu()[:256] if hasattr(batch,"batch") else None,
+        }, f"./cpainn_crash_dump/cpainn-{ts}.pt")
+        print(f"[cPaiNN] crash dump written: ./cpainn_crash_dump/cpainn-{ts}.pt")
+    except Exception as _e:
+        print(f"[cPaiNN] crash dump failed: {_e}")

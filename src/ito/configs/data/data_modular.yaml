@@ -1,0 +1,41 @@
+_target_: data.dataset_modular.MoleculeDataset
+
+# Required args
+# train_seq: ["AAFS"] ## Not applicable for ALA2Dataset
+# train_seq: ["AADY"]
+# train_seq: ["AADY", "AAFS"] ## Not applicable for ALA2Dataset
+train_seq: ['AADY', 'AAFS', 'AAKD', 'AAKQ', 'AAMR'] ## Not applicable for ALA2Dataset
+max_lag: 1000
+
+# Optional flags
+fixed_lag: false
+distinguish: true
+scale: true
+rot_train: false
+# path: //panfs//jay//groups//21//sarupria//mural101//aced-proposal//ITO//ito//storage//data//ala2  ## For alanine dipeptide
+# path: //panfs//jay//groups//21//sarupria//mural101//aced-proposal//data//4AA_sims  ## For MDGen Tetrapeptide dataset
+# interval: 10
+path: //scratch.global//mural101//E3-Tensor-Interpolants//src//ito//data//4AA
+# runs: 3
+# pdbname: npt-prod-nowater-heavyonly-rigid
+# xtcname: npt-prod-nowater-heavyonly-rigid-aligned
+pdbname: npt-prod-nowater-heavyonly-run1
+xtcname: npt-prod-nowater-heavyonly-mdtraj-centered-aligned
+# pdbname:
+# xtcname:
+ignore_hydrogens: true
+
+# Which features to include
+include:
+  node: true
+  bond: true
+  angle: true
+  dihedral: true
+  nonbond: true
+  
+save_processed: True
+load_processed: False
+
+# # Whether to return batch_0 and batch_t or just one batch object
+return_pair: true
+atom_numbers_only: true
