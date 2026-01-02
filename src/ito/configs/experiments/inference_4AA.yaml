@@ -1,0 +1,44 @@
+# Type of inference scheme
+# 'DFS' = Depth-First Search style: sample → verify → resume
+# 'BoN' = Best-of-N selection for multiple trajectories
+type: BoN                 # <— try BoN first; switch back to DFS after tuning
+ignore_hydrogens: True
+refpdbname: AADY
+refprmtopname: AADY
+
+# min_threshold: 0.5        # BoN acceptance score gate a bit lower
+# max_resamples_per_chunk: 6
+
+thresholds:
+  # weights: [bf, af, md5_norm, -W1b, -W1a]
+  weights: [2.0, 2.0, 1.0, 0.7, 0.7]   # down-weight W1 penalties slightly
+
+# ---- Bond tolerances (nm) ----
+bond_abs_strict: 0.012     # was 0.008
+bond_rel_strict: 0.12      # was 0.08
+bond_abs_relax:  0.020     # was 0.012
+bond_rel_relax:  0.20      # was 0.12
+
+# ---- Angle tolerances ----
+angle_abs_strict_deg: 20   # was 15
+angle_rel_strict:     0.12 # was 0.10
+angle_abs_relax_deg:  25   # was 20
+angle_rel_relax:      0.18 # was 0.12
+
+# ---- Wasserstein gates (looser) ----
+w1_bond_strict: 0.010      # was 0.007
+w1_bond_relax:  0.015      # was 0.010
+w1_angle_strict_deg: 8     # was 6
+w1_angle_relax_deg:  12    # was 9
+
+# ---- Clash tolerances (lower floors = less strict) ----
+min_dist_hard_floor:  0.08  # was 0.09
+min_dist_5pct_strict: 0.16  # was 0.19
+min_dist_5pct_relax:  0.14  # was 0.17
+
+# Keep your dataset std as-is, but ensure you de-standardize coords before checks
+std: 0.253571093082428    ## AADY
+# std: 0.24129000306129456 ## For tetrapeptide AAFS
+# std: 0.2553769052028656 ## For tetrapeptide AAKD
+# std: 0.26416459679603577 ## For tetrapeptide AAKQ
+# std: 0.2739529013633728 ## For tetrapeptide AAMR

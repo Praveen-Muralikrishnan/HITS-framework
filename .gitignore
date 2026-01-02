@@ -10,6 +10,15 @@ data/4AA/
 *.pdf
 *.png
 *.ckpt
+\#*
+
+# Simulation outputs
+*.cpt
+*.tpr
+*.edr
+*.trr
+stderr-name
+stdout-name
 
 # Hydra output directories
 outputs/

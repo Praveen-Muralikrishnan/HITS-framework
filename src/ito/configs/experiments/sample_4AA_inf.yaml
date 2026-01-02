@@ -1,0 +1,29 @@
+## Required args for sampling code
+root: outputs_4AA/AADY
+seq: AADY
+lag: 100
+samples: 10
+# samples: 128 ## batch size for onestep prediciton
+traj_length: 500
+chunk_steps: 25
+checkpoint_dir: sample-with-inference/
+# checkpoint_dir: sample/ito
+# traj_name: sampled_trajectory_${sample.traj_length}_${sample.chunk_steps}.npy
+basin: basin4
+# traj_name: sampled_trajectory_${sample.traj_length}_${sample.chunk_steps}_${sample.basin}.npy
+traj_name: sampled_trajectory_all ## onestep prediction name
+init_from_eq: True
+# checkpoint_file: //scratch.global//mural101//E3-Tensor-Interpolants//src//ito//outputs_4AA//extended_AADY_test//750k//train//20250922_221027//checkpoints//epoch=15.ckpt 
+# checkpoint_file: //scratch.global//mural101//E3-Tensor-Interpolants//src//ito//outputs_4AA//combined_AAFS_AADY/train/20251007_164640/checkpoints//epoch=25.ckpt 
+checkpoint_file: //scratch.global//mural101//E3-Tensor-Interpolants//src//ito//outputs_4AA//AADY/1000k/train/20251006_005449/checkpoints//epoch=12.ckpt 
+# checkpoint_file: //scratch.global//mural101//E3-Tensor-Interpolants//src//ito//outputs_4AA//AAFS/750k/train/20250929_023310/checkpoints//epoch=20.ckpt
+# checkpoint_file: //scratch.global//mural101//E3-Tensor-Interpolants//src//ito//outputs_4AA//AAKD/750k/train/20250929_023833/checkpoints//epoch=20.ckpt
+# checkpoint_file: //scratch.global//mural101//E3-Tensor-Interpolants//src//ito//outputs_4AA//AAKQ/750k/train/20250930_053026/checkpoints//epoch=25.ckpt
+# checkpoint_file: //scratch.global//mural101//E3-Tensor-Interpolants//src//ito//outputs_4AA//AAMR/750k/train/20250930_064125/checkpoints//epoch=25.ckpt
+ode_steps: 50
+csv_path: benchmarks/4AA_sampling_bench_sample_inference.csv
+name: ${sample.seq}
+
+model_loader:
+  _target_: models.ddpm.TLDDPM.load_from_checkpoint
+  checkpoint_path: ${sample.checkpoint_file}

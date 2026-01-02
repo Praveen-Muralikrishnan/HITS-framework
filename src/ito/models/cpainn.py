@@ -4,7 +4,7 @@ import warnings
 import torch
 from torch_scatter import scatter
 import os
-from ito.model import embedding
+from . import embedding
 
 
 class PaiNNTLScore(torch.nn.Module):

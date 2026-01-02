@@ -1,7 +1,7 @@
 _target_: data.dataset.MoleculeDataset
 
 # Required args
-# train_seq: ["AAFS"] ## Not applicable for ALA2Dataset
+# train_seq: ["AAMR"] ## Not applicable for ALA2Dataset
 train_seq: ["AADY"]
 # train_seq: ["AADY", "AAFS"] ## Not applicable for ALA2Dataset
 # train_seq: ['AADY', 'AAFS', 'AAKD', 'AAKQ', 'AAMR'] ## Not applicable for ALA2Dataset
@@ -17,10 +17,10 @@ rot_train: false
 # interval: 10
 path: //scratch.global//mural101//E3-Tensor-Interpolants//src//ito//data//4AA
 # runs: 3
-pdbname: npt-prod-nowater-heavyonly-rigid
-xtcname: npt-prod-nowater-heavyonly-rigid-aligned
-# pdbname: npt-prod-nowater-heavyonly-run1
-# xtcname: npt-prod-nowater-heavyonly-mdtraj-centered-aligned
+# pdbname: npt-prod-nowater-heavyonly-rigid
+# xtcname: npt-prod-nowater-heavyonly-rigid-aligned
+pdbname: npt-prod-nowater-heavyonly-run1
+xtcname: npt-prod-nowater-heavyonly-mdtraj-centered-aligned
 # pdbname:
 # xtcname:
 ignore_hydrogens: true

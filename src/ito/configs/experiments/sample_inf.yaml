@@ -1,14 +1,19 @@
 ## Required args for sampling code
-root: outputs/all-datapts
+root: outputs/datapts-100k
 lag: 100
-samples: 1
-traj_length: 250
+samples: 10
+traj_length: 500
 chunk_steps: 25        # how many steps to sample before each inference check
 checkpoint_dir: sample-with-inference
-traj_name: sampled_trajectory_250.npy
+traj_name: sampled_trajectory_${sample.traj_length}_${sample.chunk_steps}.npy
 init_from_eq: True
-checkpoint_file: //scratch.global//mural101//E3-Tensor-Interpolants//src//ito//outputs//all-datapts/train/20250909_232054/checkpoints//epoch=9.ckpt 
+# checkpoint_file: //scratch.global//mural101//E3-Tensor-Interpolants//src//ito//outputs//all-datapts/train/20250909_232054/checkpoints//epoch=9.ckpt 
+# checkpoint_file: //scratch.global//mural101//E3-Tensor-Interpolants//src//ito//outputs//datapts-400k/train/20250909_232341/checkpoints//epoch=20.ckpt 
+checkpoint_file: //scratch.global//mural101//E3-Tensor-Interpolants//src//ito//outputs//datapts-100k/train/20250908_140130/checkpoints//epoch=20.ckpt 
 ode_steps: 50
+csv_path: benchmarks/sampling_bench_sample_inference.csv
+name: AA-100k
+seq: AA
 
 model_loader:
   _target_: models.ddpm.TLDDPM.load_from_checkpoint

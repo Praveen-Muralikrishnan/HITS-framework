@@ -124,7 +124,7 @@ def _choose_resume_from_chunk_batch(traj_BTNC_model, eq, inf_cfg):
     winner_idx = int(np.argmax(goodness))
 
     # 3) DFS boundary on PHYSICAL winner
-        last_ok_idx, _ = first_rejected_frame(traj_list_phys[winner_idx], eq)
+    last_ok_idx, _ = first_rejected_frame(traj_list_phys[winner_idx], eq)
     if last_ok_idx < 0:
         # starting frame invalid
         last_ok_idx = 0
@@ -244,45 +244,158 @@ def _is_scaled(inf_cfg):
     return (getattr(inf_cfg, "phys_std", 1.0) != 1.0) or (getattr(inf_cfg, "phys_mean", 0.0) != 0.0)
 
 
-def extract_eq_bonds_angles(pdb: str, prmtop: str, inf_cfg) -> EqMetrics:
+# def extract_eq_bonds_angles(pdb: str, prmtop: str, inf_cfg) -> EqMetrics:
+#     parm = pmd.load_file(prmtop, xyz=pdb)  # PDB coords in Å
+#     if parm.coordinates is None:
+#         raise ValueError("No coordinates in ParmEd structure; pass xyz=pdb.")
+#     xyz_nm = np.asarray(parm.coordinates, dtype=float) / 10.0  # Å -> nm
+
+#     # Bonds (indices in PRMTOP order — same as your model by assumption)
+#     bonds_idx, r0_list = [], []
+#     for b in parm.bonds:
+#         i, j = b.atom1.idx, b.atom2.idx
+#         bonds_idx.append((i, j))
+#         if b.type is not None and getattr(b.type, "req", None) is not None:
+#             r0_list.append(float(b.type.req) / 10.0)  # Å->nm
+#         else:
+#             r0_list.append(float(np.linalg.norm(xyz_nm[i] - xyz_nm[j])))
+
+#     bonds = np.array(bonds_idx, dtype=int)
+#     r0 = np.array(r0_list, dtype=float) if r0_list else np.zeros((0,), dtype=float)
+
+#     # Angles (indices in same space)
+#     def _angle_geom(p1, p2, p3):
+#         v1, v2 = p1 - p2, p3 - p2
+#         v1 /= (np.linalg.norm(v1) + 1e-12)
+#         v2 /= (np.linalg.norm(v2) + 1e-12)
+#         return float(np.arccos(np.clip(np.dot(v1, v2), -1.0, 1.0)))
+
+#     angles_idx, theta0_list = [], []
+#     for a in parm.angles:
+#         i, j, k = a.atom1.idx, a.atom2.idx, a.atom3.idx
+#         angles_idx.append((i, j, k))
+#         if a.type is not None and getattr(a.type, "theteq", None) is not None:
+#             theta0_list.append(np.deg2rad(float(a.type.theteq)))
+#         else:
+#             theta0_list.append(_angle_geom(xyz_nm[i], xyz_nm[j], xyz_nm[k]))
+
+#     angles = np.array(angles_idx, dtype=int)
+#     theta0 = np.array(theta0_list, dtype=float) if theta0_list else np.zeros((0,), dtype=float)
+
+#     # Tolerances (already nm/rad in your nm-world config)
+#     bond_abs_strict = getattr(inf_cfg, "bond_abs_strict_A", 0.008)
+#     bond_rel_strict = getattr(inf_cfg, "bond_rel_strict", 0.08)
+#     bond_abs_relax  = getattr(inf_cfg, "bond_abs_relax_A", 0.012)
+#     bond_rel_relax  = getattr(inf_cfg, "bond_rel_relax", 0.12)
+
+#     ang_abs_strict = np.deg2rad(getattr(inf_cfg, "angle_abs_strict_deg", 8.0))
+#     ang_rel_strict = getattr(inf_cfg, "angle_rel_strict", 0.08)
+#     ang_abs_relax  = np.deg2rad(getattr(inf_cfg, "angle_abs_relax_deg", 12.0))
+#     ang_rel_relax  = getattr(inf_cfg, "angle_rel_relax", 0.12)
+
+#     bond_tol_strict = np.maximum(bond_abs_strict, bond_rel_strict * r0) if r0.size else np.zeros((0,))
+#     bond_tol_relax  = np.maximum(bond_abs_relax,  bond_rel_relax  * r0) if r0.size else np.zeros((0,))
+#     ang_tol_strict  = np.maximum(ang_abs_strict, ang_rel_strict * theta0) if theta0.size else np.zeros((0,))
+#     ang_tol_relax   = np.maximum(ang_abs_relax,  ang_rel_relax  * theta0) if theta0.size else np.zeros((0,))
+
+#     return EqMetrics(
+#         bonds=bonds, angles=angles, r0=r0, theta0=theta0,
+#         bond_tol_strict=bond_tol_strict, bond_tol_relax=bond_tol_relax,
+#         ang_tol_strict=ang_tol_strict, ang_tol_relax=ang_tol_relax,
+#         w1_bond_strict=getattr(inf_cfg, "w1_bond_strict_A", 0.007),
+#         w1_bond_relax=getattr(inf_cfg, "w1_bond_relax_A", 0.010),
+#         w1_angle_strict=np.deg2rad(getattr(inf_cfg, "w1_angle_strict_deg", 6.0)),
+#         w1_angle_relax=np.deg2rad(getattr(inf_cfg, "w1_angle_relax_deg", 9.0)),
+#         min_dist_hard_floor=getattr(inf_cfg, "min_dist_hard_floor_A", 0.09),
+#         min_dist_5pct_strict=getattr(inf_cfg, "min_dist_5pct_strict_A", 0.19),
+#         min_dist_5pct_relax=getattr(inf_cfg, "min_dist_5pct_relax_A", 0.17),
+#         units="nanometer",
+#     )
+
+## Added by Praveen on 1/2/2026
+def extract_eq_bonds_angles(cfg, inf_cfg) -> EqMetrics:
+    
+    pdb = os.path.join(cfg.data.path, cfg.sample.seq, f"{inf_cfg.refpdbname}.pdb")
+    prmtop = os.path.join(cfg.data.path, cfg.sample.seq, f"{inf_cfg.refprmtopname}.prmtop")
     parm = pmd.load_file(prmtop, xyz=pdb)  # PDB coords in Å
     if parm.coordinates is None:
         raise ValueError("No coordinates in ParmEd structure; pass xyz=pdb.")
-    xyz_nm = np.asarray(parm.coordinates, dtype=float) / 10.0  # Å -> nm
+    xyz_nm_full = np.asarray(parm.coordinates, dtype=float) / 10.0  # Å -> nm
 
-    # Bonds (indices in PRMTOP order — same as your model by assumption)
+    # --- flag ---
+    ignore_h = bool(getattr(inf_cfg, "ignore_hydrogens", True))
+
+    # mark hydrogens
+    is_H = []
+    for a in parm.atoms:
+        z = getattr(a, "atomic_number", None)
+        elm = getattr(a, "element", None)
+        is_H.append((z == 1) or (elm == "H"))
+
+    # keep mask + old->new map
+    keep = [True if (not ignore_h or not is_H[i]) else False for i in range(len(parm.atoms))]
+    old_to_new = {}
+    new_to_old = []
+    for i, k in enumerate(keep):
+        if k:
+            old_to_new[i] = len(new_to_old)
+            new_to_old.append(i)
+
+    # heavy-atom coords (if ignore_h), else full coords
+    # NOTE: we don't need xyz_nm here directly, but your downstream arrays should
+    # use the same filtering/reindexing for consistency.
+    # xyz_nm = xyz_nm_full[new_to_old, :]  # uncomment if you need it here
+
+    # helper for angle geometry (uses FULL coords to avoid bias from filtering)
+    def _angle_geom(i, j, k):
+        p1, p2, p3 = xyz_nm_full[i], xyz_nm_full[j], xyz_nm_full[k]
+        v1, v2 = p1 - p2, p3 - p2
+        n1 = np.linalg.norm(v1) + 1e-12
+        n2 = np.linalg.norm(v2) + 1e-12
+        c = float(np.dot(v1, v2) / (n1 * n2))
+        return float(np.arccos(np.clip(c, -1.0, 1.0)))
+
+    # ------------------------
+    # Bonds: indices (reindexed) + r0 (nm)
+    # ------------------------
     bonds_idx, r0_list = [], []
     for b in parm.bonds:
-        i, j = b.atom1.idx, b.atom2.idx
-        bonds_idx.append((i, j))
+        i_old, j_old = b.atom1.idx, b.atom2.idx
+        # skip if any atom filtered out
+        if i_old not in old_to_new or j_old not in old_to_new:
+            continue
+        i_new, j_new = old_to_new[i_old], old_to_new[j_old]
+        bonds_idx.append((i_new, j_new))
         if b.type is not None and getattr(b.type, "req", None) is not None:
-            r0_list.append(float(b.type.req) / 10.0)  # Å->nm
+            r0_list.append(float(b.type.req) / 10.0)  # Å->nm from FF
         else:
-            r0_list.append(float(np.linalg.norm(xyz_nm[i] - xyz_nm[j])))
+            # compute from FULL coords (Å->nm already in xyz_nm_full)
+            r0_list.append(float(np.linalg.norm(xyz_nm_full[i_old] - xyz_nm_full[j_old])))
 
     bonds = np.array(bonds_idx, dtype=int)
     r0 = np.array(r0_list, dtype=float) if r0_list else np.zeros((0,), dtype=float)
 
-    # Angles (indices in same space)
-    def _angle_geom(p1, p2, p3):
-        v1, v2 = p1 - p2, p3 - p2
-        v1 /= (np.linalg.norm(v1) + 1e-12)
-        v2 /= (np.linalg.norm(v2) + 1e-12)
-        return float(np.arccos(np.clip(np.dot(v1, v2), -1.0, 1.0)))
-
+    # ------------------------
+    # Angles: indices (reindexed) + theta0 (rad)
+    # ------------------------
     angles_idx, theta0_list = [], []
     for a in parm.angles:
-        i, j, k = a.atom1.idx, a.atom2.idx, a.atom3.idx
-        angles_idx.append((i, j, k))
+        i_old, j_old, k_old = a.atom1.idx, a.atom2.idx, a.atom3.idx
+        if (i_old not in old_to_new) or (j_old not in old_to_new) or (k_old not in old_to_new):
+            continue
+        i_new, j_new, k_new = old_to_new[i_old], old_to_new[j_old], old_to_new[k_old]
+        angles_idx.append((i_new, j_new, k_new))
         if a.type is not None and getattr(a.type, "theteq", None) is not None:
             theta0_list.append(np.deg2rad(float(a.type.theteq)))
         else:
-            theta0_list.append(_angle_geom(xyz_nm[i], xyz_nm[j], xyz_nm[k]))
+            theta0_list.append(_angle_geom(i_old, j_old, k_old))
 
     angles = np.array(angles_idx, dtype=int)
     theta0 = np.array(theta0_list, dtype=float) if theta0_list else np.zeros((0,), dtype=float)
 
-    # Tolerances (already nm/rad in your nm-world config)
+    # ------------------------
+    # Tolerances (keep your current units convention)
+    # ------------------------
     bond_abs_strict = getattr(inf_cfg, "bond_abs_strict_A", 0.008)
     bond_rel_strict = getattr(inf_cfg, "bond_rel_strict", 0.08)
     bond_abs_relax  = getattr(inf_cfg, "bond_abs_relax_A", 0.012)
@@ -529,3 +642,11 @@ def route_from_report(rep: CheckReport, mode: str = "DFS"):
     else:
         msg = ", ".join(rep.reasons[:3])
         print(f"[{mode}] Fail: {msg} ...")
+
+def _quick_bond_rms_err(frame_N3: np.ndarray, eq, std) -> float:
+        if eq.bonds.size == 0:
+            return 0.0
+        bi, bj = eq.bonds[:,0], eq.bonds[:,1]
+        d = np.linalg.norm(frame_N3[bi] - frame_N3[bj], axis=1) * std
+        return float(np.sqrt(np.mean((d - eq.r0)**2)))
+

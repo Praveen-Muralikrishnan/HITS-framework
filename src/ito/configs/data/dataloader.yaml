@@ -1,6 +1,6 @@
 seed: 42
 train_ratio: 0.8
-train_shuffle: true
+train_shuffle: false
 val_shuffle: false
 batch_size: 128
 # limit: 100000

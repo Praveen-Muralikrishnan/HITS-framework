@@ -4,7 +4,7 @@ import torch
 from torch import nn
 from torch_scatter import scatter
 from tqdm import tqdm
-from ito.model import beta_schedule, ema, dpm_solve
+from . import beta_schedule, ema, dpm_solve
 import wandb
 from scipy.spatial.transform import Rotation as R
 import os

@@ -1,10 +1,9 @@
 ## Required args for sampling code
-root: outputs/analysis-rework/
-analysis_dir: sample-with-inference
+root: outputs/datapts-100k/analysis
+analysis_dir: sample
 train_traj: False
 atoms_per_mol: 22
-std: 0.1661689 ## For alanine dipeptide
-trajs: //scratch.global//mural101//E3-Tensor-Interpolants//src//ito//outputs//all-datapts//sample-with-inference//sampled_trajectory.npy
+trajs: //scratch.global//mural101//E3-Tensor-Interpolants//src//ito//outputs//datapts-100k//sample//ito//sampled_trajectory.npy
 # trajs: //scratch.global//mural101//E3-Tensor-Interpolants//src//ito//outputs//train//vmd//train_predictions//ito_train_predy_epoch10.npy
 lag: 100
 VAMP2: True
@@ -24,4 +23,3 @@ angle_time_series: True
 # max_frames: 7000
 max_frames: 
 tetrapeptide: False
-wasserstein: True

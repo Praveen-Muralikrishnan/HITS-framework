@@ -6,6 +6,7 @@ from itertools import combinations
 import mdtraj as md
 import mdshare
 import parmed as pmd
+# from hypergraph_ito import utils
 
 from data.utils import (
     get_ala2_trajs,
@@ -16,6 +17,7 @@ from data.utils import (
     get_cond_batch_pair,
     get_cond_batch,
     get_atom_numbers,
+#     build_prmtop_to_pdb_map
     build_ordering
 )
 import json
@@ -151,6 +153,14 @@ class StochasticLaggedDataset(data.Dataset):
             sd_val = sd.tolist() if (sd is not None and isinstance(sd, torch.Tensor)) else (sd if sd is not None else None)
             json_stats[feature] = {"mean": mu_val, "std": sd_val}
 
+#         # Convert tensors to lists for JSON serialization
+#         json_stats = {
+#             feature: {
+#                 "mean": global_stats[feature][0].tolist(),  # Convert tensor to list
+#                 "std": global_stats[feature][1].tolist() if global_stats[feature][1] is not None else None # Convert tensor to list
+#             }
+#             for feature in global_stats
+#         }
         # Save as JSON
         json_path = os.path.join(save_dir, "normalization_params.json")
         with open(json_path, "w") as f:
@@ -174,6 +184,7 @@ class StochasticLaggedDataset(data.Dataset):
                     log_lag = np.random.uniform(0, np.log(self.max_lag))
                     lags.append(int(np.floor(np.exp(log_lag))))
         return lags
+
 
     def __len__(self):
         return sum(len(indices) for indices in self.data0_idx)
@@ -246,6 +257,7 @@ class MoleculeDataset(StochasticLaggedDataset):
         if self.atom_numbers_only is True:
             atm_num = self.atom_numbers[molecule_idx].long()
 #             atm_num = torch.tensor([7,6,6,8,6,7,6,6,8,6,7,6,6,8,6,6,8,8,7,6,6,8,6,6,6,6,6,6,6,8,8], dtype=torch.long)
+#             print(atm_num)
             batch_0 = get_cond_batch(atm_num, data_0, lag)
             batch_t = get_cond_batch(atm_num, data_t, lag)
             

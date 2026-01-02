@@ -1,18 +1,19 @@
 ## Required args for sampling code
-root: outputs_4AA/AADY/rigid
-seq: AADY
+root: outputs_4AA/extended_AADY_test/750k-aligned
+# seq: AADY
 lag: 100
-samples: 10
-traj_length: 100
-checkpoint_dir: sample/
-# checkpoint_dir: sample/ito
+samples: 5
+traj_length: 150
+checkpoint_dir: sample/ito
 traj_name: sampled_trajectory.npy
 init_from_eq: True
 # checkpoint_file: //scratch.global//mural101//E3-Tensor-Interpolants//src//ito//outputs_4AA//extended_AADY_test//750k//train//20250922_221027//checkpoints//epoch=15.ckpt 
-# checkpoint_file: //scratch.global//mural101//E3-Tensor-Interpolants//src//ito//outputs_4AA//combined_AAFS_AADY/train/20251007_164640/checkpoints//epoch=25.ckpt 
-checkpoint_file: //scratch.global//mural101//E3-Tensor-Interpolants//src//ito//outputs_4AA//AADY//rigid-cpainnrobust//train//20251021_223632//checkpoints//epoch=15.ckpt 
+checkpoint_file: //scratch.global//mural101//E3-Tensor-Interpolants//src//ito//outputs_4AA//extended_AADY_test/750k-aligned/train/20250924_013806/checkpoints//epoch=18.ckpt 
+# checkpoint_file: //scratch.global//mural101//E3-Tensor-Interpolants//src//ito//outputs_4AA//AADY-mdgen/train/20250923_221242/checkpoints//epoch=30.ckpt 
 ode_steps: 50
 
 model_loader:
   _target_: models.ddpm.TLDDPM.load_from_checkpoint
+  # If your checkpoint path is relative, make it absolute via env root:
+  # checkpoint_path: ${oc.env:PROJECT_ROOT,.}/${sample.checkpoint_file}
   checkpoint_path: ${sample.checkpoint_file}
