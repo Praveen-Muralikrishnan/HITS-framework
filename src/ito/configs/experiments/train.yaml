@@ -1,6 +1,6 @@
-# data: /panfs/jay/groups/21/sarupria/mural101/aced-proposal/aced-emulator/HypergraphDiff-ITO/storage/data/ala2
-root: outputs/datapts-400k
-epochs: 21
+wandb_name: manuscript-ito-AA ## tracking parameters and gradients
+root: outputs-manuscript/AA/ensemble-100k ## path to save checkpoints
+epochs: 21 ## total epochs
 batch_size: 128
 lr: 0.001
-checkpoint: null
+checkpoint: null ## path to a checkpoint (if continuing)

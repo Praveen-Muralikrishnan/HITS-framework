@@ -1,12 +1,6 @@
-seed: 42
+seed: 44 ## 42, 43, 44 for three random data splits
 train_ratio: 0.8
-train_shuffle: false
+train_shuffle: true
 val_shuffle: false
 batch_size: 128
-# limit: 100000
-limit:
-
-## pkl file settings
-load_pkl: True
-save_pkl: False
-pkl_name: 5pep
+limit: 100000

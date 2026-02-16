@@ -3,6 +3,8 @@
 # 'BoN' = Best-of-N selection for multiple trajectories
 type: DFS
 ignore_hydrogens: False
+refpdbname: alanine-dipeptide-nowater
+refprmtopname: ${sample.seq}
 
 # Minimum quality threshold for Best-of-N (ignored if DFS)
 min_threshold: 0.6

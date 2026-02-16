@@ -23,6 +23,7 @@ stdout-name
 # Hydra output directories
 outputs/
 outputs_4AA/
+outputs-manuscript/
 multirun/
 logs/
 storage/

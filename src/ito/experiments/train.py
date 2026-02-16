@@ -1,6 +1,5 @@
 import os
 import sys
-# Add src/ito (project root) to Python path
 project_root = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 sys.path.insert(0, project_root)
 import json
@@ -19,19 +18,13 @@ from hydra.utils import get_class
 import inspect
 import time
 
-@hydra.main(config_path="../configs", config_name="base_4AA", version_base=None)
+@hydra.main(config_path="../configs", config_name="base_ensemble", version_base=None) ## 
 def main(cfg: DictConfig):
     
-    start_time = time.time()
-    print(f"[Hydra] cfg keys: {list(cfg.keys())}")
-    print(f"[Hydra] Working directory: {os.getcwd()}")
-    print(type(cfg))
-    print(OmegaConf.to_yaml(cfg))
     train_cfg = cfg.experiments
 
     wandb.login()
     run = wandb.init(
-#         project="ito-hydra-4AA",
         project=train_cfg.wandb_name,
         config = dict(cfg)
     )
@@ -57,26 +50,23 @@ def main(cfg: DictConfig):
     os.makedirs(train_dir, exist_ok=True)
 
     with open(os.path.join(train_dir, "args.json"), "w") as f:
-        json.dump(OmegaConf.to_container(train_cfg, resolve=True), f, indent=4)
+        json.dump({"train": OmegaConf.to_container(train_cfg, resolve=True),
+                   "model": OmegaConf.to_container(cfg.model, resolve=True),
+                   "data": OmegaConf.to_container(cfg.data, resolve=True),
+                   "dataloader": OmegaConf.to_container(cfg.dataloader, resolve=True),
+                  }, f, indent=4)
 
     ## Instantiate the TLDDPM model. model.yaml (default:ito.yaml) file has configurable options for DDPMs, score model used and their params
     model = instantiate(cfg.model, _convert_="all")
  
-    ## Get the dataloaders. dataloader.yaml has dataloader configurable options. data.yaml has the dataset information, molecules to be used for training etc. get_dataloaders function has the dataset loading inside it.
+    ## dataloader.yaml has dataloader configurable options. 
+    ## data.yaml has the dataset information, molecules to be used for training etc.
+    ## get_dataloaders function has the dataset loading inside it.
     train_loader, val_loader = get_dataloaders(cfg)
-    data_iter = iter(train_loader)
-    batch = next(data_iter)
-    print('Dataloader batch iter:', batch)
-    
-#     stop
-    end_time = time.time()
-    print('Time taken:', end_time - start_time)
-    breakpoint()
     
     checkpoint_callback = ModelCheckpoint(
         save_top_k=-1, dirpath=checkpoint_dir, filename="{epoch}"
     )
-    print('Max Epochs: {}'.format(train_cfg.epochs))
     trainer = pl.Trainer(
         max_epochs=train_cfg.epochs,
         gradient_clip_val=1.0,
@@ -84,10 +74,8 @@ def main(cfg: DictConfig):
     )
 
     if train_cfg.checkpoint:
-        print(f"Using checkpoint file: {train_cfg.checkpoint}")
         trainer.fit(model, train_loader, val_loader, ckpt_path=checkpoint_file_link)
     else:
-        print('No checkpoint file')
         trainer.fit(model, train_loader, val_loader)
         
     os.symlink(
@@ -97,7 +85,6 @@ def main(cfg: DictConfig):
     if os.path.exists(train_dir_link):
         os.unlink(train_dir_link)
     os.symlink(src=os.path.abspath(train_dir), dst=train_dir_link)
-    print(f"best model checkpoint: {best_checkpoint_link}")
 
 if __name__ == "__main__":
     main()

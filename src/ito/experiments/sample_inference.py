@@ -17,7 +17,7 @@ import torch
 
 from bench_logger import timed, append_sample_inference_row
 
-# --- Import your inference helpers ---
+# --- Import inference helpers ---
 from inf_utils import (
     set_batch_positions,
     _stack_traj,
@@ -34,119 +34,93 @@ from inf_utils import (
     _quick_bond_rms_err,
 )
 
-@hydra.main(config_path="../configs", config_name="base_4AA_inf", version_base=None)
+@hydra.main(config_path="../configs", config_name="base_inf", version_base=None)
 def main(cfg: DictConfig):
 
-    ## -------- Initializing variables --------
+    ## -------- Initializing variables from configs--------
     sample_cfg, inf_cfg, data_cfg = cfg.sample, cfg.inference, cfg.data
     name, csv_path, generator_limit_hit = sample_cfg.name, sample_cfg.csv_path, False
     total_steps, chunk_steps = int(sample_cfg.traj_length), int(sample_cfg.chunk_steps)
-    ode_steps = int(sample_cfg.ode_steps)
     steps_done, chunk_idx = 0, 0
 
-    # -------- Data & model --------
+    ## Get an initial batch to send into model.sample. Choose a random initial frame: set shuffle = True.
     dataset = instantiate(data_cfg, _convert_="all")
-    dataset = Subset(dataset, range(100))
-    print("dataset len:", len(dataset))
     loader = DataLoader(
-        dataset,
-        batch_size=int(sample_cfg.samples),
-        shuffle=False,
-        drop_last=False,
-    )
+                        dataset,
+                        batch_size=int(sample_cfg.samples),
+                        shuffle=True,
+                        drop_last=False,
+                    )
     batch_dict = next(iter(loader))
-    batch = batch_dict["batch_0"]              # initial condition at t=0 for emulator
+    batch = batch_dict["batch_0"]
+    
+    ## Load the trained model
     model = instantiate(sample_cfg.model_loader, _convert_="all")
 
-    # -------- Inference reference extraction (equilibrium metrics) --------
+    # Inference reference extraction (equilibrium metrics)
     eq = extract_eq_bonds_angles(cfg, inf_cfg)
     
-        # ensure your model frames (N_model) match prmtop atom count (N_top)
+    # Sanity check: ensure your atom count in model frames (N_model) match prmtop atom count (N_top). Can be removed without repurcussion
     N_model = batch_to_numpy(batch).shape[1]
     N_top   = int(eq.bonds.max()) + 1 if eq.bonds.size else N_model
     assert N_model == N_top, f"Model atoms ({N_model}) == PRMTOP indices need ({N_top})"
 
-        # Accumulator of accepted frames (each is (1,N,3))
+    # Initialize variables needed for sampling with inference
     accepted_frames, cur_frame = [], batch_to_numpy(batch) # each is (1,N,3), (B, N, 3)
     
-    ## -------- Sanity check module. Can be removed without repurcussion --------
+    ## Sanity check module. Can be removed without repurcussion
     print(f"[Sanity] Seed bond RMS error (nm): {_quick_bond_rms_err(cur_frame[0], eq, inf_cfg.std):.4f}")
     
-    ## -------- sampling+inference process --------
-        # --- Timing the full while-loop ---
+    ## sampling+inference process
     with timed() as t:
         with tqdm(total=total_steps, desc="Accepted steps", position=0, ncols=100) as pbar_total:
             while steps_done < total_steps:
+                
                 steps_to_make = min(chunk_steps, total_steps - steps_done)
-
-                # ---- sample this chunk with its own bar ----
+                
+                ## Loop for a chunk
                 with tqdm(total=steps_to_make,
                           desc=f"Chunk {chunk_idx}: sampling",
                           position=1, leave=False, ncols=100) as pbar_chunk:
 
                     chunk_frames = [cur_frame]  # include starting frame at index 0
-                    for _ in range(steps_to_make):
-                        batch = model.sample(batch, ode_steps=ode_steps)
-                        f_np = batch_to_numpy(batch)           # (B, N, 3)
-                        chunk_frames.append(f_np)
-                        pbar_chunk.update(1)
+                    for step in range(steps_to_make):
+                        try:
+                            batch = model.sample(batch, ode_steps=int(sample_cfg.ode_steps))
+                            chunk_frames.append(batch_to_numpy(batch)) # [(B, N, 3)]
+                            pbar_chunk.update(1)
+                        except Exception as e:
+                            print(f"[Sampling crashed at step {step}] {type(e).__name__}: {e}")
+                            break
 
-                # ---- build chunk array ----
-                traj_chunk_BTNC = _stack_traj(chunk_frames)  # (B, steps_to_make+1, N, 3)
-                B = traj_chunk_BTNC.shape[0]
+                # build chunk array
+                traj_chunk = _stack_traj(chunk_frames)  # (B, steps_to_make+1, N, 3)
+                B = traj_chunk.shape[0]
+                
+                last_ok_idx, last_ok_frame, winner_idx = _choose_resume_from_chunk_batch(
+                    traj_chunk, eq, inf_cfg)
 
-                if B == 1:
-                    if not accepted_frames:
-                        accepted_frames.append(chunk_frames[0])  # shape (1, N, 3)
-                    last_ok_idx, last_ok_frame, rep = _choose_resume_from_chunk_single(
-                        traj_chunk_BTNC[0], eq, inf_cfg
-                    )
-                    _append_and_clip(accepted_frames, traj_chunk_BTNC, last_ok_idx)
-    #                 print('Accepted frames len after sampling chunk is: ', len(accepted_frames))
+                winner_chunk = traj_chunk[winner_idx:winner_idx+1]
+                _append_and_clip(accepted_frames, winner_chunk, last_ok_idx)
 
-                    cur_frame = last_ok_frame[None, ...]
-                    set_batch_positions(batch, cur_frame)
+                # resume from winner’s last accepted frame, replicated across batch
+                cur_frame = np.tile(last_ok_frame[None, ...], (B, 1, 1))
+                set_batch_positions(batch, cur_frame)
 
-                    route_from_report(rep, mode="DFS")
-                    if last_ok_idx == 0:
-                        print("\n [STOP] No additional frames accepted in this chunk. Reached generator limit... ")
-                        generator_limit_hit = True
-                        break
+                if last_ok_idx == 0:
+                    print(f"\n [STOP] Winner idx {winner_idx} failed at the starting frame of the chunk.")
+                    generator_limit_hit = True
+                    break
 
-                    steps_done += last_ok_idx
-                    pbar_total.update(last_ok_idx)
-
-                else:
-                    last_ok_idx, last_ok_frame, winner_idx = _choose_resume_from_chunk_batch(
-                        traj_chunk_BTNC, eq, inf_cfg
-                    )
-
-                    # append only winner’s accepted frames (tile back to B for shape consistency)
-#                     winner_chunk_BTNC = np.tile(traj_chunk_BTNC[winner_idx][None, ...], (B, 1, 1, 1))
-                    winner_chunk_BTNC = traj_chunk_BTNC[winner_idx:winner_idx+1]
-                    _append_and_clip(accepted_frames, winner_chunk_BTNC, last_ok_idx)
-
-    #                 print('Accepted frames len after sampling chunk is: ', len(accepted_frames))
-
-                    # resume from winner’s last accepted frame, replicated across batch
-                    cur_frame = np.tile(last_ok_frame[None, ...], (B, 1, 1))
-                    set_batch_positions(batch, cur_frame)
-
-                    if last_ok_idx == 0:
-                        print(f"\n [STOP] Winner idx {winner_idx} failed at the starting frame of the chunk.")
-                        generator_limit_hit = True
-                        break
-
-                    steps_done += last_ok_idx
-                    pbar_total.update(last_ok_idx)
-                    print(f"\n [BoN] Winner={winner_idx}, accepted={last_ok_idx} steps this chunk.")
+                steps_done += last_ok_idx
+                pbar_total.update(last_ok_idx)
+                print(f"\n [BoN] Winner={winner_idx}, accepted={last_ok_idx} steps this chunk.")
 
                 chunk_idx += 1
                 
     elapsed = t()
 
-    # -------- Prep the accepted trajectory --------
-    # accepted_frames is a list of (1,N,3)
+    # Accepted_frames is a list of (1,N,3)
     final_traj = _stack_traj(accepted_frames)  # (1, T_acc, N, 3)
     final_traj = final_traj[0]                # (T_acc, N, 3)
     

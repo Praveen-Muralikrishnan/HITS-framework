@@ -1,10 +1,9 @@
-
 import warnings
-
 import torch
 from torch_scatter import scatter
 import os
 from . import embedding
+import time
 
 
 class PaiNNTLScore(torch.nn.Module):
@@ -143,7 +142,7 @@ class Message(torch.nn.Module):
         dv = scatter(dv, dst_node, dim=0)
         ds = scatter(ds, dst_node, dim=0)
         
-        ## Added by Praveen on 09/23/2025
+        ## Crash identification
         n_nodes = batch.equivariant_node_features.size(0)
         if dv.size(0) != n_nodes:
             _cpainn_dump(batch, dv, note="dv vs n_nodes mismatch")

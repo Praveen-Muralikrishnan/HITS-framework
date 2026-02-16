@@ -4,9 +4,5 @@ defaults:
   - experiments: train
   - experiments@sample: sample
   - experiments@analysis: analysis
-  - paths: default
   - data: data
   - data@dataloader: dataloader
-
-project:
-  name: E3TensorInterpolants

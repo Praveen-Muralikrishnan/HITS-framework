@@ -3,8 +3,8 @@
 # 'BoN' = Best-of-N selection for multiple trajectories
 type: BoN                 # <— try BoN first; switch back to DFS after tuning
 ignore_hydrogens: True
-refpdbname: AADY
-refprmtopname: AADY
+refpdbname: ${sample.seq}
+refprmtopname: ${sample.seq}
 
 # min_threshold: 0.5        # BoN acceptance score gate a bit lower
 # max_resamples_per_chunk: 6

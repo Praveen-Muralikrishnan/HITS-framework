@@ -1,18 +1,19 @@
 ## Required args for sampling code
-root: outputs_4AA/AADY
 seq: AADY
+root: outputs_4AA/${sample.seq}
 lag: 100
-samples: 10
+samples: 1
 # samples: 128 ## batch size for onestep prediciton
-traj_length: 500
+traj_length: 10000
 chunk_steps: 25
 checkpoint_dir: sample-with-inference/
 # checkpoint_dir: sample/ito
 # traj_name: sampled_trajectory_${sample.traj_length}_${sample.chunk_steps}.npy
 basin: basin4
 # traj_name: sampled_trajectory_${sample.traj_length}_${sample.chunk_steps}_${sample.basin}.npy
-traj_name: sampled_trajectory_all ## onestep prediction name
+traj_name: sampled_trajectory_100ps_10000_25 # onestep prediction name
 init_from_eq: True
+# checkpoint_file: //scratch.global//mural101//E3-Tensor-Interpolants//src//ito//outputs_4AA//${sample.seq}/750k/train//epoch=20.ckpt 
 # checkpoint_file: //scratch.global//mural101//E3-Tensor-Interpolants//src//ito//outputs_4AA//extended_AADY_test//750k//train//20250922_221027//checkpoints//epoch=15.ckpt 
 # checkpoint_file: //scratch.global//mural101//E3-Tensor-Interpolants//src//ito//outputs_4AA//combined_AAFS_AADY/train/20251007_164640/checkpoints//epoch=25.ckpt 
 checkpoint_file: //scratch.global//mural101//E3-Tensor-Interpolants//src//ito//outputs_4AA//AADY/1000k/train/20251006_005449/checkpoints//epoch=12.ckpt 

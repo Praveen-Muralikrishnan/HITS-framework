@@ -3,16 +3,12 @@ import os
 import sys
 # Add the project root to sys.path
 project_root = os.path.abspath(os.path.join(os.path.dirname(__file__), "../"))
-# print(project_root)
 sys.path.insert(0, project_root)
-
 import matplotlib.pyplot as plt
 import mdtraj as md
 import numpy as np
 from deeptime import decomposition
-from data.utils import (
-    get_ala2_top,
-)
+from data.utils import get_ala2_top
 import hydra
 from omegaconf import DictConfig
 from omegaconf import OmegaConf
@@ -302,7 +298,7 @@ def main(cfg: DictConfig):
 
         print(f"Saved angle distributions PDF to {angleout_path}")
 
-    ## Get angle distributions
+    ## Get angle time series
 
     if analyse_cfg.angle_time_series is True:
         angles = _angle_triplets_from_topology(top)

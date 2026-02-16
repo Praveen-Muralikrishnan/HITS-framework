@@ -1,0 +1,8 @@
+defaults:
+  - _self_
+  - model: ito
+  - experiments: train
+  - experiments@sample: sample
+  - experiments@analysis: analysis
+  - data: data_ensemble
+  - data@dataloader: dataloader_ensemble

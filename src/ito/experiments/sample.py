@@ -15,24 +15,20 @@ from omegaconf import OmegaConf
 from torch_geometric.loader import DataLoader
 from utils import batch_to_numpy
 
-@hydra.main(config_path="../configs", config_name="base_4AA", version_base=None)
+@hydra.main(config_path="../configs", config_name="base", version_base=None)
 def main(cfg: DictConfig):
-    print(f"[Hydra] cfg keys: {list(cfg.keys())}")
-    print(f"[Hydra] Working directory: {os.getcwd()}")
-    print(type(cfg))
-    print(OmegaConf.to_yaml(cfg))
     
     sample_cfg = cfg.sample
     ## Set up paths where sampled trajectories are stored
     samples_dir = os.path.join(sample_cfg.root, sample_cfg.checkpoint_dir)
     samples_path = os.path.join(samples_dir, sample_cfg.traj_name)
 
-    ## Get an initial batch to send into model.sample
+    ## Get an initial batch to send into model.sample. Choose a random initial frame: set shuffle = True.
     dataset = instantiate(cfg.data, _convert_="all")
     loader = DataLoader(
                         dataset,
                         batch_size=int(sample_cfg.samples),
-                        shuffle=False,
+                        shuffle=True,
                         drop_last=True,
                     )
     batch_dict = next(iter(loader))             # {'batch_0': DataBatch(...), 'batch_t': DataBatch(...)}
@@ -42,21 +38,23 @@ def main(cfg: DictConfig):
     ## Load the trained model
     model = instantiate(sample_cfg.model_loader, _convert_="all")
     
-    ## Begin sampling
-    for _ in tqdm(range(sample_cfg.traj_length)):
-        batch = model.sample(batch, ode_steps=sample_cfg.ode_steps)
-        trajectory.append(batch_to_numpy(batch))
+#     ## Begin sampling
+#     for _ in tqdm(range(sample_cfg.traj_length)):
+#         batch = model.sample(batch, ode_steps=sample_cfg.ode_steps)
+#         trajectory.append(batch_to_numpy(batch))
    
+    for step in tqdm(range(sample_cfg.traj_length)):
+        try:
+            batch = model.sample(batch, ode_steps=sample_cfg.ode_steps)
+            trajectory.append(batch_to_numpy(batch))
+        except Exception as e:
+            print(f"[Sampling crashed at step {step}] {type(e).__name__}: {e}")
+            break
+    
     trajectory = np.stack(trajectory, axis=1)
 
     os.makedirs(samples_dir, exist_ok=True)
     np.save(samples_path, trajectory)
-    # Destination path for the symbolic link
-#     latest_symlink = os.path.join(samples_root, "latest")
-#     # Check if the symbolic link or file exists and remove it
-#     if os.path.islink(latest_symlink) or os.path.exists(latest_symlink):
-#         os.remove(latest_symlink)
-#     os.symlink(src=os.path.abspath(samples_path), dst=latest_symlink)
     print(f"samples saved at {samples_path}")
 
 

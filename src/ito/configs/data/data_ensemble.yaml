@@ -1,0 +1,10 @@
+# _target_: data.dataset.MoleculeDataset
+_target_: data.ito_dataset_seededlag.ALA2Dataset
+
+max_lag: 1000
+fixed_lag: false
+distinguish: true
+scale: true
+presample_lags: True
+seed: 42
+path: //projects//standard//sarupria//mural101//aced-proposal//ITO//ito//storage//data//ala2 ## or path to your dataset

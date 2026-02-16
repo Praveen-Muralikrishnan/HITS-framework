@@ -1,6 +1,5 @@
 import torch
 
-
 class BetaSchedulerBase:
     def __init__(self, diffusion_steps, beta_min=None, beta_max=None):
         self.diffusion_steps = diffusion_steps

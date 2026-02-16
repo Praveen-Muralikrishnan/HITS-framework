@@ -1,10 +1,10 @@
 ## Required args for sampling code
 root: outputs_4AA//AADY
 # analysis_dir: ${.seq}
-total_steps: 200
-chunks: 50
+total_steps: 10000
+chunks: 25
 samples: 1
-inf_type: sample-no-inference
+inf_type: sample-with-inference
 sampled_type: datapts-1000k
 analysis_dir: analysis-rework/${analysis.inf_type}/${analysis.total_steps}steps-${analysis.samples}samples
 seq: AADY
@@ -13,7 +13,7 @@ std: 0.253571093082428 ## For tetrapeptide AADY
 train_traj: False
 # atoms_per_mol: 28 ## for AAFS
 atoms_per_mol: 31 ## AADY
-trajs: //scratch.global//mural101//E3-Tensor-Interpolants//src//ito//outputs_4AA//AADY//${analysis.inf_type}//sampled_trajectory_${analysis.total_steps}_${analysis.samples}samples.npy
+trajs: //scratch.global//mural101//E3-Tensor-Interpolants//src//ito//outputs_4AA//AADY//${analysis.inf_type}//sampled_trajectory_${analysis.total_steps}_${analysis.chunks}.npy
 lag: 100
 VAMP2: False
 Marginals: False

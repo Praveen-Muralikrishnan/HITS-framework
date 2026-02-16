@@ -1,15 +1,7 @@
-# # pylint: disable=not-callable
 import sys
-
 import numpy as np
 import torch
-#  import torch_cluster
 import torch_geometric
-# from e3nn.math import soft_one_hot_linspace
-
-# from dynamic_diffusion import DEVICE
-#
-#
 from collections import defaultdict
 import torch
 from typing import Tuple
@@ -32,13 +24,7 @@ class MLP(torch.nn.Module):
             return x + self.mlp(x)
 
         return self.mlp(x)
-    
-#  class Clone(torch.nn.Module):
-#      @staticmethod
-#      def forward(batch):
-#          return batch.clone()
-#
-#
+
 class AddEdges(torch.nn.Module):
     def __init__(self, n_neighbors=None, cutoff=None, should_generate_edge_index=True):
         super().__init__()
@@ -92,18 +78,7 @@ class AddEdges(torch.nn.Module):
             max_num_neighbors=self.n_neighbors,
         )
         batch.edge_index = edge_index
-#
-#
-#  def calc_direction(edge_index, batch, dist=None):
-#      if dist is None:
-#          dist = calc_dist(edge_index, batch)
-#      return (batch.x[edge_index[0]] - batch.x[edge_index[1]]) / (1 + dist.unsqueeze(-1))
-#
-#
-#  def calc_dist(edge_index, batch):
-#      return (batch.x[edge_index[0]] - batch.x[edge_index[1]]).norm(dim=-1)
-#
-#
+
 class InvariantFeatures(torch.nn.Module):
     """
     Implement embedding in child class
@@ -115,7 +90,6 @@ class InvariantFeatures(torch.nn.Module):
         self.feature_name = feature_name
 
     def forward(self, batch):
-#         print(batch)
         embedded_features = self.embedding(batch[self.feature_name])
 
         if hasattr(batch, "invariant_node_features"):
@@ -126,14 +100,7 @@ class InvariantFeatures(torch.nn.Module):
             batch.invariant_node_features = embedded_features
 
         return batch
-#
-#
-#  class AddInvariantFeatures(InvariantFeatures):
-#      def __init__(self, feature_name):  # pylint: disable=useless-super-delegation
-#          super().__init__(feature_name)
-#          self.embedding = torch.nn.Identity()
-#
-#
+
 class NominalEmbedding(InvariantFeatures):
     def __init__(self, feature_name, n_features, n_types):
         super().__init__(feature_name)

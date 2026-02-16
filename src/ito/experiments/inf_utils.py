@@ -314,9 +314,16 @@ def _is_scaled(inf_cfg):
 
 ## Added by Praveen on 1/2/2026
 def extract_eq_bonds_angles(cfg, inf_cfg) -> EqMetrics:
+        
+    if cfg.sample.seq == 'AA':
+        pdb = os.path.join(cfg.data.path, f"{inf_cfg.refpdbname}.pdb")
+        prmtop = os.path.join(cfg.data.path, f"{inf_cfg.refprmtopname}.prmtop")
+
+    else:
+        pdb = os.path.join(cfg.data.path, cfg.sample.seq, f"{inf_cfg.refpdbname}.pdb")
+        prmtop = os.path.join(cfg.data.path, cfg.sample.seq, f"{inf_cfg.refprmtopname}.prmtop")
+
     
-    pdb = os.path.join(cfg.data.path, cfg.sample.seq, f"{inf_cfg.refpdbname}.pdb")
-    prmtop = os.path.join(cfg.data.path, cfg.sample.seq, f"{inf_cfg.refprmtopname}.prmtop")
     parm = pmd.load_file(prmtop, xyz=pdb)  # PDB coords in Å
     if parm.coordinates is None:
         raise ValueError("No coordinates in ParmEd structure; pass xyz=pdb.")
@@ -649,4 +656,49 @@ def _quick_bond_rms_err(frame_N3: np.ndarray, eq, std) -> float:
         bi, bj = eq.bonds[:,0], eq.bonds[:,1]
         d = np.linalg.norm(frame_N3[bi] - frame_N3[bj], axis=1) * std
         return float(np.sqrt(np.mean((d - eq.r0)**2)))
+
+    
+### For one step prediction
+
+## Gets a score for a frame
+def report_score(rep: "CheckReport") -> float:
+    # Simple score: strict fractions + max dev + clash signals
+    m = rep.metrics
+    score = 0.0
+    score += 10.0 * float(m.get("bond_frac_bad_strict", 0.0))
+    score += 10.0 * float(m.get("angle_frac_bad_strict", 0.0))
+    score += 2.0  * float(m.get("bond_max_dev", 0.0))          # nm
+    score += 0.05 * float(m.get("angle_max_dev_deg", 0.0))     # deg
+
+    # Reward non-clashy configs implicitly: penalize very small distances
+    dmin = float(m.get("min_interatomic", 1e9))
+    d5   = float(m.get("min_interatomic_5pct", 1e9))
+    if dmin < 0.12:
+        score += (0.12 - dmin) ** 2 * 200.0
+    if d5 < 0.20:
+        score += (0.20 - d5) ** 2 * 50.0
+
+    if not rep.ok:
+        score += 5.0
+    return float(score)
+
+### Verifies frame, creates a mask, computes score
+def verify_frames_batch(xpred_BN3: np.ndarray, eq: "EqMetrics", inf_cfg):
+    """
+    Returns:
+      pass_mask: (B,) bool
+      score:     (B,) float  (lower is better)
+    """
+    B = xpred_BN3.shape[0]
+    xpred_BN3_phys = [ _to_phys(xpred_BN3[b], inf_cfg) for b in range(B) ]
+    
+    pass_mask = np.zeros(B, dtype=bool)
+    score = np.zeros(B, dtype=float)
+
+    for i in range(B):
+        rep = frame_check(xpred_BN3_phys[i], eq)
+        pass_mask[i] = bool(rep.ok)        # strict
+        score[i] = report_score(rep)
+
+    return pass_mask, score
 

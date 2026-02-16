@@ -1,16 +1,20 @@
 ## Required args for sampling code
-root: outputs/datapts-100k
-lag: 100
+root: outputs-manuscript/AA/random-400k-1
+lag: 64
 samples: 10
 traj_length: 1000
-checkpoint_dir: sample/ito
-traj_name: sampled_trajectory.npy
+checkpoint_dir: sample
+sample_num: 1
+traj_name: sample_${sample.lag}ps_${sample.sample_num}.npy
 init_from_eq: True
-checkpoint_file: //scratch.global//mural101//E3-Tensor-Interpolants//src//ito//outputs//datapts-100k//train//20250908_140130//checkpoints//epoch=20.ckpt 
+#checkpoint_file: //scratch.global//mural101//E3-Tensor-Interpolants//src//ito//outputs//datapts-100k//train//20250908_140130//checkpoints//epoch=20.ckpt 
+# checkpoint_file: //scratch.global//mural101//E3-Tensor-Interpolants//src//ito//outputs-manuscript//AA//random-100k-1//train//20260114_052917//checkpoints//epoch=20.ckpt
+#checkpoint_file: //scratch.global//mural101//E3-Tensor-Interpolants//src//ito//outputs-manuscript//AA//random-100k-2//train//20260114_053304//checkpoints//epoch=20.ckpt
+# checkpoint_file: //scratch.global//mural101//E3-Tensor-Interpolants//src//ito//outputs-manuscript//AA//random-100k-3//train//20260114_053406//checkpoints//epoch=20.ckpt
+checkpoint_file: //scratch.global//mural101//E3-Tensor-Interpolants//src//ito//outputs-manuscript//AA//random-400k-1//train//20260114_122948//checkpoints//epoch=20.ckpt
+# checkpoint_file: //scratch.global//mural101//E3-Tensor-Interpolants//src//ito//outputs-manuscript//AA//750k//train//epoch=9.ckpt
+# checkpoint_file: //scratch.global//mural101//E3-Tensor-Interpolants//src//ito//outputs-manuscript//AA//ensemble-100k/train/20260211_100904/checkpoints//epoch=20.ckpt
 ode_steps: 50
-
 model_loader:
   _target_: models.ddpm.TLDDPM.load_from_checkpoint
-  # If your checkpoint path is relative, make it absolute via env root:
-  # checkpoint_path: ${oc.env:PROJECT_ROOT,.}/${sample.checkpoint_file}
   checkpoint_path: ${sample.checkpoint_file}

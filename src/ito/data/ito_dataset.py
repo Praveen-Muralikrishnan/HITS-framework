@@ -5,7 +5,7 @@ import numpy as np
 import torch
 from torch.utils import data
 from torch_geometric.data import Data as GeometricData
-from ito import utils
+# from ito import utils
 from data.utils import (
     get_ala2_trajs_ito,
     get_ala2_atom_numbers,

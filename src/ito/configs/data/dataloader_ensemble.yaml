@@ -1,0 +1,15 @@
+seed: 44 ## 42, 43, 44 for three random data splits
+train_ratio: 0.8
+train_shuffle: true
+val_shuffle: false
+batch_size: 128
+limit: 100000
+subset_strategy: true
+pdbname: alanine-dipeptide-nowater.pdb
+n_bins_phi_psi: 72
+n_bins_dphi_dpsi: 60
+min_per_state_bin: 10
+barrier_q_lo: 0.50
+barrier_q_hi: 0.99
+n_step_bins: 10
+scan_size: 16384
